@@ -194,6 +194,12 @@ body.is-screen .top { position: static; }
 .waiting { display: grid; gap: 14px; justify-items: start; }
 .pulse { width: 14px; height: 14px; border-radius: 50%; background: var(--indigo); animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(.8); opacity: .5; } 50% { transform: scale(1.2); opacity: 1; } }
+/* "In the full version": quiet, always visible, at the foot of each screen */
+.future { border-top: 1px dashed var(--line); padding-top: 14px; margin-top: 6px; display: grid; gap: 4px; font-size: .86rem; line-height: 1.5; color: var(--muted); max-width: 34rem; }
+.future-label { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--indigo); }
+:lang(ja) .future-label { letter-spacing: .02em; }
+.future-label svg { width: 14px; height: 14px; flex: none; }
+.board .future { max-width: none; font-size: .95rem; }
 .foot { max-width: 36rem; margin: 28px auto 0; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); }
 .linkish { background: none; border: 0; padding: 0; color: var(--indigo); text-decoration: underline; cursor: pointer; font-size: inherit; }
 
@@ -289,6 +295,7 @@ const S = {
     ja: '本番のサービスでは、同意をいただいたうえで、健康状態、服薬、気分、生活上の出来事についても伺います。',
     sv: 'Den riktiga tjänsten frågar också, med ditt samtycke, om hälsa, mediciner, mående och livshändelser.'
   },
+  futureLabel: { en: 'In the full version', ja: '本番のサービスでは', sv: 'I den riktiga tjänsten' },
   presenterLink: { en: 'Presenter screen', ja: '発表者用画面', sv: 'Presentatörsskärm' },
   participantLink: { en: 'Participant view', ja: '参加者画面', sv: 'Deltagarvy' },
   textSize: { en: 'Text size', ja: '文字サイズ', sv: 'Textstorlek' },
@@ -405,6 +412,98 @@ const S = {
   serverError: { en: 'The server did not answer. Try again.', ja: 'サーバーから応答がありません。もう一度お試しください。', sv: 'Servern svarade inte. Försök igen.' },
   groupsNote: { en: 'Each person’s phone now shows their group and what it would do.', ja: '各参加者のスマートフォンに、所属グループと活動内容が表示されています。', sv: 'Varje persons telefon visar nu deras grupp och vad den skulle göra.' },
   sampleTag: { en: 'sample', ja: 'サンプル', sv: 'exempel' }
+};
+
+/* =====================================================================
+   2b. "IN THE FULL VERSION" NOTES — one quiet line per screen, describing
+   what the solution brief plans but the demo leaves out.
+   ===================================================================== */
+const FUTURE = {
+  welcome: {
+    en: 'An app and a website, offered free to older residents by municipalities and regions. Staff at health centres, libraries and care homes can help people sign up.',
+    ja: 'アプリとウェブサイトの両方で利用でき、自治体が高齢の住民に無料で提供します。保健センターや図書館、介護施設のスタッフが登録を手伝うこともできます。',
+    sv: 'En app och en webbplats som kommuner och regioner erbjuder äldre invånare gratis. Personal på vårdcentraler, bibliotek och äldreboenden kan hjälpa till med registreringen.'
+  },
+  name: {
+    en: 'Everyone verifies their identity with BankID in Sweden or the My Number Card in Japan when they sign up. This keeps scammers out of groups that meet in real life.',
+    ja: '登録時に、スウェーデンではBankID、日本ではマイナンバーカードで本人確認を行います。実際に会うグループに、詐欺などを目的とする人が入り込むのを防ぎます。',
+    sv: 'Alla legitimerar sig med BankID i Sverige eller My Number-kortet i Japan när de registrerar sig. Det håller bedragare borta från grupper som träffas på riktigt.'
+  },
+  goals: {
+    en: 'With separate consent for each type of data, people can import health records such as blood test results, so the advice reflects their actual health.',
+    ja: 'データの種類ごとに個別の同意を得たうえで、血液検査の結果などの医療データを取り込み、実際の健康状態に合わせたアドバイスを行えます。',
+    sv: 'Med separat samtycke för varje typ av data kan man hämta in hälsodata, till exempel svar på blodprover, så att råden utgår från ens faktiska hälsa.'
+  },
+  act: {
+    en: 'People can connect a phone or smartwatch, so steps and activity are measured directly instead of estimated.',
+    ja: 'スマートフォンやスマートウォッチを連携すると、歩数や活動量を自己申告ではなく直接測定できます。',
+    sv: 'Man kan koppla en mobil eller smartklocka, så att steg och aktivitet mäts direkt i stället för att uppskattas.'
+  },
+  str: {
+    en: 'The assessment also asks about mobility, pain and falls, so exercise programmes start at the right level and avoid anything unsafe for the person.',
+    ja: '評価では、移動能力、痛み、転倒歴についても伺い、その人にとって安全で適切なレベルから運動プログラムを始めます。',
+    sv: 'Bedömningen frågar också om rörlighet, smärta och fall, så att träningsprogrammen börjar på rätt nivå och undviker sådant som är osäkert för personen.'
+  },
+  veg: {
+    en: 'Advice and recipes follow each country’s food culture: eating less salt is a key target in Japan, less processed meat and saturated fat in Sweden.',
+    ja: 'アドバイスやレシピは各国の食文化に合わせます。日本では減塩、スウェーデンでは加工肉や飽和脂肪の削減が主な目標です。',
+    sv: 'Råd och recept följer varje lands matkultur: i Japan är mindre salt ett viktigt mål, i Sverige mindre charkuterier och mättat fett.'
+  },
+  sleep: {
+    en: 'Mood, sleep and recent life events are part of the assessment. If answers or habit data change in a worrying way, the platform suggests contacting a doctor or nurse.',
+    ja: '気分、睡眠、最近の生活上の出来事も評価に含まれます。回答や生活習慣のデータに気になる変化があれば、医師や看護師への相談を勧めます。',
+    sv: 'Mående, sömn och nyliga livshändelser ingår i bedömningen. Om svar eller vanedata förändras på ett oroande sätt föreslår tjänsten kontakt med läkare eller sjuksköterska.'
+  },
+  social: {
+    en: 'Loneliness is tracked with validated measures such as the three-item UCLA Loneliness Scale, at the start and in monthly follow-ups.',
+    ja: '孤独感は、3項目のUCLA孤独感尺度などの検証済みの指標を用いて、開始時と毎月のフォローアップで把握します。',
+    sv: 'Ensamhet följs upp med validerade mått, som UCLA:s ensamhetsskala med tre frågor, vid start och vid de månatliga uppföljningarna.'
+  },
+  barrier: {
+    en: 'Branching questions find out why a change is hard, such as pain, transport, grief or low motivation, so the plan targets the real barrier (the COM-B model of behaviour change).',
+    ja: '分岐する質問で、変化が難しい理由（痛み、移動手段、死別の悲しみ、意欲の低下など）を探り、本当の壁に合わせてプランを調整します（行動変容のCOM-Bモデル）。',
+    sv: 'Förgrenade frågor tar reda på varför en förändring är svår, till exempel smärta, transport, sorg eller låg motivation, så att planen riktas mot det verkliga hindret (COM-B-modellen för beteendeförändring).'
+  },
+  pref: {
+    en: 'Groups meet at places that already exist, such as community salons (kayoi-no-ba) in Japan and träffpunkter or pensioners’ study circles in Sweden.',
+    ja: 'グループは、日本の通いの場や、スウェーデンの高齢者の集いの場（トレッフプンクト）、年金生活者団体の学習サークルなど、すでにある場所で集まります。',
+    sv: 'Grupperna träffas på platser som redan finns, som träffpunkter och pensionärsföreningarnas studiecirklar i Sverige eller kayoi-no-ba-salonger i Japan.'
+  },
+  slots: {
+    en: 'Matching also uses roughly where people live, so groups meet close to home. Where too few people live nearby, groups can meet by video call.',
+    ja: 'マッチングでは住んでいるおおよその地域も考慮し、自宅の近くで集まれるようにします。近くに参加者が少ない地域では、ビデオ通話で集まることもできます。',
+    sv: 'Matchningen tar också hänsyn till ungefär var man bor, så att grupperna träffas nära hemmet. Där för få bor nära varandra kan grupperna träffas via videosamtal.'
+  },
+  style: {
+    en: 'The questionnaire is longer and branching. It also covers physical health, smoking and alcohol, mood and recent life events, and goes deeper only where needed.',
+    ja: '質問票はより長く、回答に応じて分岐します。身体の健康、喫煙と飲酒、気分、最近の生活上の出来事についても伺い、必要な部分だけを詳しく掘り下げます。',
+    sv: 'Frågeformuläret är längre och förgrenat. Det tar också upp fysisk hälsa, rökning och alkohol, mående och nyliga livshändelser, och går bara på djupet där det behövs.'
+  },
+  thinking: {
+    en: 'An AI evidence engine draws only on a curated database of peer-reviewed studies and clinical guidelines, maintained with doctors and experts in geriatrics, and ranks changes by their expected effect for each person.',
+    ja: 'AIエビデンスエンジンは、医師や老年医学の専門家と共に管理する、査読付き研究と診療ガイドラインのデータベースだけを参照し、一人ひとりにとって効果が大きい順に改善策を並べます。',
+    sv: 'En AI-baserad evidensmotor använder bara en kurerad databas med granskade studier och kliniska riktlinjer, som underhålls tillsammans med läkare och geriatriker, och rangordnar förändringar efter förväntad effekt för varje person.'
+  },
+  plan: {
+    en: 'People can ask questions about their plan in their own words. The AI answers only from the evidence database and shows its sources. Questions about medicines are referred to their doctor.',
+    ja: 'プランについて、自分の言葉で質問できます。AIはエビデンスのデータベースだけをもとに回答し、出典を示します。薬に関する質問は、かかりつけ医に相談するよう案内します。',
+    sv: 'Man kan ställa frågor om sin plan med egna ord. AI:n svarar bara utifrån evidensdatabasen och visar sina källor. Frågor om läkemedel hänvisas till ens läkare.'
+  },
+  group: {
+    en: 'If they choose, people can share activity and habit reports with their doctor or nurse. When someone stops taking part, the platform looks for the reason, such as illness or transport, instead of just sending more reminders.',
+    ja: '希望すれば、活動や生活習慣のレポートを医師や看護師と共有できます。参加が途絶えたときは、通知を増やすのではなく、体調や移動手段などの理由を確かめます。',
+    sv: 'Om man vill kan man dela aktivitets- och vanerapporter med sin läkare eller sjuksköterska. När någon slutar delta letar tjänsten efter orsaken, som sjukdom eller transport, i stället för att bara skicka fler påminnelser.'
+  },
+  screen: {
+    en: 'Municipalities see charts like these for their area, anonymised and aggregated: uptake and outcomes such as loneliness, falls and activity, never anyone’s names or answers.',
+    ja: '自治体は、地域ごとにこのようなグラフを確認できます。利用状況や、孤独感・転倒・活動量などの成果を匿名化・集計したもので、個人の名前や回答は見えません。',
+    sv: 'Kommunerna ser sådana här diagram för sitt område, anonymiserade och sammanställda: användning och resultat som ensamhet, fall och aktivitet, aldrig någons namn eller svar.'
+  },
+  screenGroups: {
+    en: 'Groups are led by trained peer champions rather than municipal staff, meet in public venues, and are adjusted when someone’s needs or circumstances change.',
+    ja: 'グループは自治体の職員ではなく、研修を受けたまとめ役（ピア・チャンピオン）が運営し、公共の場所で集まります。必要や状況が変われば、グループも調整されます。',
+    sv: 'Grupperna leds av utbildade gruppvärdar i stället för kommunal personal, träffas på allmänna platser och justeras när någons behov eller situation ändras.'
+  }
 };
 
 /* =====================================================================
@@ -940,6 +1039,14 @@ const SAMPLE_NAMES = ['Haruko', 'Lars', 'Kenji', 'Birgitta', 'Yumi', 'Gunnar', '
   };
   const SPEAK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>';
 
+  /* ---------- "in the full version" note at the foot of a screen ---------- */
+  const AHEAD = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h11M9 4l4 4-4 4"/></svg>';
+  function future(key) {
+    const f = FUTURE[key];
+    if (!f) return '';
+    return `<aside class="future"><p class="future-label">${AHEAD}${esc(tx('futureLabel'))}</p><p>${esc(t(f))}</p></aside>`;
+  }
+
   /* ---------- shared chrome ---------- */
   function topBar(screen) {
     const cur = lang();
@@ -973,7 +1080,8 @@ const SAMPLE_NAMES = ['Haruko', 'Lars', 'Kenji', 'Birgitta', 'Yumi', 'Gunnar', '
       <p class="lead">${esc(tx('lead'))}</p>
       <ol class="how"><li>${esc(tx('how1'))}</li><li>${esc(tx('how2'))}</li><li>${esc(tx('how3'))}</li></ol>
       <button type="button" class="btn primary big" data-act="start">${esc(tx('start'))} <span class="sub">· ${esc(tx('minutes'))}</span></button>
-      <div class="fine"><p>${esc(tx('demoNote'))}</p><p>${esc(tx('fullNote'))}</p></div>
+      <div class="fine"><p>${esc(tx('demoNote'))}</p></div>
+      ${future('welcome')}
     </section></main>`;
   }
 
@@ -984,6 +1092,7 @@ const SAMPLE_NAMES = ['Haruko', 'Lars', 'Kenji', 'Birgitta', 'Yumi', 'Gunnar', '
       <p class="qsub">${esc(tx('nameSub'))}</p>
       <div class="field"><input id="nm" name="nm" maxlength="20" autocomplete="given-name" placeholder="${esc(tx('namePh'))}" value="${esc(P.name)}"></div>
       <div class="nav"><button type="button" class="btn ghost" data-act="back">${esc(tx('back'))}</button><button type="button" class="btn primary" data-act="next">${esc(tx('next'))}</button></div>
+      ${future('name')}
     </main>`;
   }
 
@@ -1010,12 +1119,13 @@ const SAMPLE_NAMES = ['Haruko', 'Lars', 'Kenji', 'Birgitta', 'Yumi', 'Gunnar', '
       ${q.sub ? `<p class="qsub">${esc(t(q.sub))}</p>` : ''}
       <div class="opts" role="group" aria-labelledby="qtext">${opts}</div>
       <div class="nav"><button type="button" class="btn ghost" data-act="back">${esc(tx('back'))}</button><button type="button" class="btn primary" data-act="next" ${answered ? '' : 'disabled'}>${esc(last ? tx('showPlan') : tx('next'))}</button></div>
+      ${future(q.id)}
     </main>`;
   }
 
   function viewThinking() {
     const areas = ['move', 'strength', 'food', 'sleep', 'social'].map((k) => `<li><span class="dot" aria-hidden="true"></span>${esc(t(AREA_LABEL[k]))}</li>`).join('');
-    return `<main class="wrap"><section class="think"><h2 class="q">${esc(tx('thinking'))}</h2><p class="qsub">${esc(tx('thinkingSub'))}</p><ul class="areas">${areas}</ul></section></main>`;
+    return `<main class="wrap"><section class="think"><h2 class="q">${esc(tx('thinking'))}</h2><p class="qsub">${esc(tx('thinkingSub'))}</p><ul class="areas">${areas}</ul></section>${future('thinking')}</main>`;
   }
 
   function viewPlan() {
@@ -1049,6 +1159,7 @@ const SAMPLE_NAMES = ['Haruko', 'Lars', 'Kenji', 'Birgitta', 'Yumi', 'Gunnar', '
       ${cards}
       <p class="note">${esc(tx('disclaimer'))}</p>
       <button type="button" class="btn primary big" data-act="togroup">${esc(tx('toGroup'))}</button>
+      ${future('plan')}
     </main>`;
   }
 
@@ -1099,6 +1210,7 @@ const SAMPLE_NAMES = ['Haruko', 'Lars', 'Kenji', 'Birgitta', 'Yumi', 'Gunnar', '
         <div class="why"><span class="label">${esc(tx('afterEach'))}</span><p>${esc(t(GROUP_COMMON.after))}</p></div>
       </section>
       <p class="banner">${esc(tx('demoGroupNote'))}</p>
+      ${future('group')}
     </main>`;
   }
 
@@ -1200,7 +1312,7 @@ const SAMPLE_NAMES = ['Haruko', 'Lars', 'Kenji', 'Birgitta', 'Yumi', 'Gunnar', '
     const msg = SCR.msg ? `<p class="msg">${esc(SCR.msg)}</p>` : '';
     if (SCR.groups) {
       const cards = SCR.groups.map((g) => `<article class="gcard"><header><span style="color:var(--indigo)">${ICON[g.type]}</span><div><h3>${groupTitle(g)}</h3><p class="when">${esc(t(GROUP_TYPES[g.type].times[g.slot]))}</p></div></header>${memberChips(g, null)}</article>`).join('');
-      return `<main class="board">${head}<p class="summary">${esc(tx('groupsSummary', { n: people.length, g: SCR.groups.length }))}</p><p class="note">${esc(tx('groupsNote'))}</p><div class="groups-grid">${cards}</div>${toolbar}${msg}</main>`;
+      return `<main class="board">${head}<p class="summary">${esc(tx('groupsSummary', { n: people.length, g: SCR.groups.length }))}</p><p class="note">${esc(tx('groupsNote'))}</p><div class="groups-grid">${cards}</div>${future('screenGroups')}${toolbar}${msg}</main>`;
     }
     const goalCounts = {}, prefCounts = {};
     people.forEach((p) => { (p.profile.goals || []).forEach((g) => { goalCounts[g] = (goalCounts[g] || 0) + 1; }); prefCounts[p.profile.pref] = (prefCounts[p.profile.pref] || 0) + 1; });
@@ -1217,6 +1329,7 @@ const SAMPLE_NAMES = ['Haruko', 'Lars', 'Kenji', 'Birgitta', 'Yumi', 'Gunnar', '
           <div class="two">${bars(tx('goalsTitle'), goalQ.options.map((o) => o.v), optLabel(goalQ), goalCounts, false)}${bars(tx('prefTitle'), prefQ.options.map((o) => o.v), optLabel(prefQ), prefCounts, true)}</div>
           ${LIVE ? '' : `<p class="note">${esc(tx('rehearsalScreen'))}</p>`}
           ${people.length < MIN ? `<p class="note">${esc(tx('needMore'))}</p>` : ''}
+          ${future('screen')}
         </section>
       </div>${toolbar}${msg}</main>`;
   }

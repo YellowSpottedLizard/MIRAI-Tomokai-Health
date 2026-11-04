@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Tandem Live Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* Layout: phone-first single column (question cards, plan, group); #screen is a two-column projector board. */
+:root {
+  --bg: #f2f4ef;          /* birch-bark paper */
+  --surface: #ffffff;
+  --surface-2: #e8ece4;
+  --ink: #1b2320;
+  --muted: #56615c;
+  --line: #d3dad0;
+  --indigo: #263f7a;      /* aizome: actions */
+  --on-indigo: #ffffff;
+  --indigo-soft: #e2e8f5;
+  --kaki: #b4511a;        /* persimmon: priorities, champions */
+  --kaki-soft: #f7e5d6;
+  --good: #2c7a4d;
+  --qr-bg: #ffffff;
+  --qr-ink: #111111;
+  --shadow: 0 1px 2px rgba(20, 30, 25, .06), 0 6px 20px rgba(20, 30, 25, .06);
+  --font-display: "Zen Maru Gothic", "Atkinson Hyperlegible", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --radius: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151d; --surface: #182130; --surface-2: #212c3e; --ink: #edf0f4; --muted: #a6afbd;
+    --line: #2f3b50; --indigo: #9fb4ea; --on-indigo: #0f1522; --indigo-soft: #23314f;
+    --kaki: #f2a066; --kaki-soft: #3b2a1e; --good: #74c595;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151d; --surface: #182130; --surface-2: #212c3e; --ink: #edf0f4; --muted: #a6afbd;
+  --line: #2f3b50; --indigo: #9fb4ea; --on-indigo: #0f1522; --indigo-soft: #23314f;
+  --kaki: #f2a066; --kaki-soft: #3b2a1e; --good: #74c595;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+
+html { font-size: 18px; }
+html[data-size="1"] { font-size: 20.5px; }
+html[data-size="2"] { font-size: 23px; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 1rem; line-height: 1.55;
+  padding-inline: 16px; padding-block: 0 32px;
+  -webkit-font-smoothing: antialiased;
+}
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.25; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: var(--indigo); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--kaki); outline-offset: 3px; border-radius: 6px; }
+
+/* Top bar */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-inline: -16px; padding: 10px 16px; background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+.nb { white-space: nowrap; }
+body.is-screen .top { position: static; }
+.brand svg { width: 34px; height: 22px; flex: none; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 6px 12px; font-size: .82rem; cursor: pointer; min-height: 36px; }
+.seg button[aria-pressed="true"] { background: var(--indigo); color: var(--on-indigo); font-weight: 700; }
+.icon-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; min-height: 36px; padding: 4px 12px; font-size: .82rem; cursor: pointer; }
+
+.wrap { max-width: 36rem; margin-inline: auto; padding-block: 28px 8px; display: grid; gap: 20px; }
+
+/* Welcome */
+.hero { display: grid; gap: 18px; padding-top: 8px; }
+.hero .mark { width: 84px; height: 54px; }
+.hero h1 { font-size: clamp(2.2rem, 9vw, 3rem); letter-spacing: -.01em; }
+.tagline { font-family: var(--font-display); font-size: 1.25rem; color: var(--indigo); font-weight: 500; }
+.lead { font-size: 1.08rem; color: var(--ink); max-width: 34ch; }
+.how { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: how; }
+.how li { counter-increment: how; display: grid; grid-template-columns: 2.1rem 1fr; align-items: center; gap: 12px; font-weight: 700; }
+.how li::before {
+  content: counter(how); display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  background: var(--indigo-soft); color: var(--indigo); font-family: var(--font-display); font-size: .95rem;
+}
+.fine { font-size: .86rem; color: var(--muted); display: grid; gap: 6px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 3.2rem; padding: 0 1.4rem; border-radius: 14px; border: 2px solid transparent;
+  font-weight: 700; font-size: 1.02rem; cursor: pointer; text-decoration: none;
+}
+.btn.primary { background: var(--indigo); color: var(--on-indigo); }
+.btn.primary:disabled { opacity: .4; cursor: not-allowed; }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+.btn.big { width: 100%; min-height: 3.8rem; font-size: 1.15rem; }
+.btn .sub { font-weight: 400; font-size: .85rem; opacity: .85; }
+.btn.small { min-height: 2.5rem; padding: 0 1rem; font-size: .9rem; border-radius: 12px; }
+
+/* Questions */
+.progress { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.progress > div { height: 100%; background: var(--indigo); border-radius: 99px; transition: width .3s ease; }
+.count { font-size: .85rem; color: var(--muted); font-weight: 700; letter-spacing: .02em; }
+.q { font-size: 1.55rem; }
+.qsub { color: var(--muted); }
+.opts { display: grid; gap: 10px; }
+.opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left;
+  width: 100%; min-height: 3.5rem; padding: 12px 16px; border-radius: 14px;
+  border: 2px solid var(--line); background: var(--surface); cursor: pointer; font-size: 1.05rem; line-height: 1.35;
+}
+.opt:hover { border-color: var(--indigo); }
+.opt .tick { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; }
+.opt.multi .tick { border-radius: 6px; }
+.opt[aria-pressed="true"] { border-color: var(--indigo); background: var(--indigo-soft); font-weight: 700; }
+.opt[aria-pressed="true"] .tick { background: var(--indigo); border-color: var(--indigo); }
+.opt[aria-pressed="true"] .tick::after { content: ""; width: .45rem; height: .8rem; border: solid var(--on-indigo); border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
+.nav { display: flex; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.field { display: grid; gap: 8px; }
+.field input {
+  font: inherit; font-size: 1.2rem; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--line);
+  background: var(--surface); color: var(--ink); width: 100%;
+}
+.field input:focus { border-color: var(--indigo); outline: none; }
+.branch { font-size: .82rem; color: var(--kaki); font-weight: 700; display: flex; gap: 8px; align-items: center; }
+.branch::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--kaki); }
+
+/* Thinking */
+.think { display: grid; gap: 14px; padding-top: 24px; }
+.areas { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.areas li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); animation: arrive .4s ease both; }
+.areas li span.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--good); }
+.areas li:nth-child(2) { animation-delay: .15s; } .areas li:nth-child(3) { animation-delay: .3s; }
+.areas li:nth-child(4) { animation-delay: .45s; } .areas li:nth-child(5) { animation-delay: .6s; }
+@keyframes arrive { from { transform: translateY(6px); opacity: .35; } to { transform: none; opacity: 1; } }
+
+/* Plan */
+.plan-head { display: grid; gap: 8px; }
+.plan-head h1 { font-size: 1.9rem; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; display: grid; gap: 14px; box-shadow: var(--shadow);
+}
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rank { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--kaki); }
+.rank b { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--kaki-soft); font-family: var(--font-display); font-size: .95rem; letter-spacing: 0; }
+.card h2 { font-size: 1.35rem; }
+.label { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+:lang(ja) .label, :lang(ja) .rank { letter-spacing: .02em; }
+.why { display: grid; gap: 4px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-left: 2px solid var(--indigo-soft); margin-left: 6px; }
+.steps li { position: relative; padding: 0 0 12px 18px; display: grid; gap: 2px; }
+.steps li:last-child { padding-bottom: 0; }
+.steps li::before { content: ""; position: absolute; left: -7px; top: .45rem; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--indigo); }
+.steps .when { font-size: .8rem; font-weight: 700; color: var(--indigo); }
+.evidence { font-size: .88rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 12px; display: grid; gap: 6px; }
+.evidence a { font-weight: 700; }
+.speak { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; min-height: 34px; font-size: .82rem; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.speak svg { width: 16px; height: 16px; }
+.hurdle { background: var(--kaki-soft); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 6px; }
+.hurdle .label { color: var(--kaki); }
+.note { font-size: .85rem; color: var(--muted); }
+
+/* Group */
+.group-hero { display: grid; gap: 14px; }
+.type-badge { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--indigo); }
+.type-badge svg { width: 30px; height: 30px; }
+.group-hero h1 { font-size: 1.8rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; }
+.facts dt { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 0; font-weight: 700; }
+.members { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; }
+.chip .av { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--indigo-soft); color: var(--indigo); font-size: .85rem; font-family: var(--font-display); }
+.chip.me { border-color: var(--indigo); }
+.chip .champ { font-size: .7rem; font-weight: 700; color: var(--kaki); background: var(--kaki-soft); border-radius: 99px; padding: 2px 8px; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.timeline li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 10px; align-items: baseline; }
+.timeline .t { font-family: var(--font-display); font-weight: 700; color: var(--indigo); font-variant-numeric: tabular-nums; }
+.plain { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; }
+.banner { border: 2px dashed var(--line); border-radius: var(--radius); padding: 14px 16px; color: var(--muted); font-size: .92rem; }
+.waiting { display: grid; gap: 14px; justify-items: start; }
+.pulse { width: 14px; height: 14px; border-radius: 50%; background: var(--indigo); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(.8); opacity: .5; } 50% { transform: scale(1.2); opacity: 1; } }
+.foot { max-width: 36rem; margin: 28px auto 0; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); }
+.linkish { background: none; border: 0; padding: 0; color: var(--indigo); text-decoration: underline; cursor: pointer; font-size: inherit; }
+
+/* Presenter board */
+.board { max-width: 1500px; margin-inline: auto; padding-block: 24px; display: grid; gap: 24px; }
+.board-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.board-head h1 { font-size: clamp(2rem, 4vw, 3.4rem); }
+.board-head .tagline { font-size: clamp(1.1rem, 1.8vw, 1.6rem); }
+.mode { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+.mode i { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.mode.live i { background: var(--good); }
+.board-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .board-grid { grid-template-columns: minmax(0, 1fr); } }
+.qr-card { background: var(--qr-bg); color: var(--qr-ink); border-radius: 24px; padding: 28px; display: grid; gap: 14px; justify-items: center; text-align: center; box-shadow: var(--shadow); }
+.qr-card svg { width: 100%; max-width: 420px; height: auto; display: block; }
+.qr-card .scan { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.4rem, 2.4vw, 2.1rem); color: var(--qr-ink); }
+.qr-card .url { font-size: clamp(.9rem, 1.3vw, 1.15rem); color: #3d4644; word-break: break-all; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 24px; display: grid; gap: 18px; box-shadow: var(--shadow); min-width: 0; }
+.big-count { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.big-count b { font-family: var(--font-display); font-size: clamp(3.5rem, 8vw, 6.5rem); line-height: 1; color: var(--indigo); font-variant-numeric: tabular-nums; }
+.big-count span { font-size: clamp(1.1rem, 1.8vw, 1.5rem); font-weight: 700; }
+.namecloud { display: flex; flex-wrap: wrap; gap: 8px; max-height: 9.5rem; overflow: hidden; }
+.namecloud .chip { padding: 4px 12px; font-size: .95rem; animation: arrive .4s ease both; }
+.bars { display: grid; gap: 10px; }
+.barrow { display: grid; grid-template-columns: minmax(7rem, 13rem) minmax(0, 1fr) 2.5rem; gap: 12px; align-items: center; }
+.barrow .track { height: 18px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.barrow .fill { height: 100%; border-radius: 99px; background: var(--indigo); transition: width .4s ease; }
+.barrow .fill.alt { background: var(--kaki); }
+.barrow .n { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 700px) { .two { grid-template-columns: minmax(0, 1fr); } .barrow { grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr) 2rem; } }
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.toolbar .spacer { flex: 1; }
+.pin { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pin input { font: inherit; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); width: 9rem; }
+.groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.gcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 12px; align-content: start; box-shadow: var(--shadow); animation: arrive .45s ease both; }
+.gcard header { display: flex; gap: 10px; align-items: center; }
+.gcard header svg { width: 34px; height: 34px; flex: none; }
+.gcard h3 { font-size: 1.15rem; }
+.gcard .when { color: var(--muted); font-size: .9rem; }
+.gcard .members .chip { font-size: .9rem; }
+.summary { font-family: var(--font-display); font-size: clamp(1.3rem, 2.2vw, 1.9rem); font-weight: 700; }
+.msg { font-size: .9rem; color: var(--kaki); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<script>
+/* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license. The word 'QR Code' is a registered trademark of DENSO WAVE INCORPORATED. */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(t,r){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+</script>
+<script>
+/* =====================================================================
+   1. SETTINGS — the only part you normally need to edit.
+   ===================================================================== */
+const CONFIG = {
+  appName: 'Tomokai Health',            // working name; change in one place
+  supabaseUrl: 'https://urmpvcwlrnurxmnyossv.supabase.co',              // e.g. 'https://abcdefgh.supabase.co'  (empty = rehearsal mode)
+  supabaseKey: 'sb_publishable_4zPzxXI7zqhMAH0YjVdEOA_MYHB1wPu',              // the project's publishable / anon key
+  publicUrl: ''                 // optional: the address people should open; defaults to this page
+};
+
+/* =====================================================================
+   2. TEXT — every string in English, Japanese and Swedish.
+   Japanese and Swedish texts should be checked by native speakers.
+   ===================================================================== */
+const S = {
+  tagline: { en: 'Healthy habits, better together', ja: '健康習慣を、仲間と一緒に', sv: 'Hälsosamma vanor, bättre tillsammans' },
+  lead: {
+    en: 'Find the few changes that matter most for you, and people to make them with.',
+    ja: 'あなたにとって本当に大切な生活習慣の改善をいくつか見つけ、一緒に取り組む仲間とつながります。',
+    sv: 'Hitta de få förändringar som betyder mest för dig, och människor att göra dem tillsammans med.'
+  },
+  how1: { en: '10 easy questions', ja: 'かんたんな10の質問', sv: '10 enkla frågor' },
+  how2: { en: 'A plan with your top 3 changes', ja: '優先したい3つの改善をまとめたプラン', sv: 'En plan med dina 3 viktigaste förändringar' },
+  how3: { en: 'A group to make them with', ja: '一緒に取り組むグループ', sv: 'En grupp att göra dem med' },
+  start: { en: 'Start', ja: 'はじめる', sv: 'Starta' },
+  minutes: { en: 'about 2 minutes', ja: '約2分', sv: 'cirka 2 minuter' },
+  demoNote: {
+    en: 'This demo asks no health or personal questions. Only your first name and answers are stored, and they are deleted after the event.',
+    ja: 'このデモでは、健康や個人的なことは質問しません。保存するのは呼び名と回答だけで、イベント終了後に削除します。',
+    sv: 'Den här demon ställer inga frågor om hälsa eller privatliv. Bara ditt förnamn och dina svar sparas, och de raderas efter evenemanget.'
+  },
+  fullNote: {
+    en: 'The full service also asks about health, medicines, mood and life events, with your consent.',
+    ja: '本番のサービスでは、同意をいただいたうえで、健康状態、服薬、気分、生活上の出来事についても伺います。',
+    sv: 'Den riktiga tjänsten frågar också, med ditt samtycke, om hälsa, mediciner, mående och livshändelser.'
+  },
+  presenterLink: { en: 'Presenter screen', ja: '発表者用画面', sv: 'Presentatörsskärm' },
+  participantLink: { en: 'Participant view', ja: '参加者画面', sv: 'Deltagarvy' },
+  textSize: { en: 'Text size', ja: '文字サイズ', sv: 'Textstorlek' },
+  nameQ: { en: 'What should your group call you?', ja: 'グループでの呼び名を教えてください', sv: 'Vad ska din grupp kalla dig?' },
+  nameSub: {
+    en: 'First name or nickname. It is shown to your group and on the screen.',
+    ja: '下の名前かニックネーム。グループのメンバーと会場のスクリーンに表示されます。',
+    sv: 'Förnamn eller smeknamn. Det visas för din grupp och på skärmen.'
+  },
+  namePh: { en: 'First name', ja: '呼び名', sv: 'Förnamn' },
+  guest: { en: 'Guest', ja: 'ゲスト', sv: 'Gäst' },
+  next: { en: 'Next', ja: '次へ', sv: 'Nästa' },
+  back: { en: 'Back', ja: '戻る', sv: 'Tillbaka' },
+  showPlan: { en: 'Show my plan', ja: 'プランを見る', sv: 'Visa min plan' },
+  qCount: { en: 'Question {n} of {t}', ja: '質問 {n} / {t}', sv: 'Fråga {n} av {t}' },
+  branchNote: { en: 'Asked because of your first goal', ja: '最初に選んだ目標に合わせた質問です', sv: 'Frågan bygger på ditt första mål' },
+  thinking: { en: 'Checking your answers against the evidence', ja: '回答を研究の根拠と照らし合わせています', sv: 'Jämför dina svar med forskningen' },
+  thinkingSub: { en: '5 areas · 7 studies and guidelines', ja: '5つの分野 · 7件の研究とガイドライン', sv: '5 områden · 7 studier och riktlinjer' },
+  planTitle: { en: 'Your plan, {name}', ja: '{name}さんのプラン', sv: 'Din plan, {name}' },
+  planLead: {
+    en: 'The three changes most likely to help you, in order of priority.',
+    ja: 'あなたにとって効果が大きいと考えられる順に、3つの改善を示しています。',
+    sv: 'De tre förändringar som troligen hjälper dig mest, i prioritetsordning.'
+  },
+  rank: { en: 'Priority', ja: '優先度', sv: 'Prioritet' },
+  why: { en: 'Why for you', ja: 'あなたに合う理由', sv: 'Varför för dig' },
+  stepsLabel: { en: 'Your steps', ja: 'ステップ', sv: 'Dina steg' },
+  step1: { en: 'This week', ja: '今週', sv: 'Den här veckan' },
+  step2: { en: 'Weeks 2–4', ja: '2〜4週目', sv: 'Vecka 2–4' },
+  step3: { en: 'After a month', ja: '1か月後から', sv: 'Efter en månad' },
+  evidence: { en: 'The evidence', ja: '根拠', sv: 'Forskningen' },
+  readAloud: { en: 'Read aloud', ja: '読み上げ', sv: 'Läs upp' },
+  stopReading: { en: 'Stop', ja: '停止', sv: 'Stopp' },
+  hurdleTitle: { en: 'For your biggest hurdle', ja: 'あなたのいちばんの壁への工夫', sv: 'För ditt största hinder' },
+  disclaimer: {
+    en: 'General, research-based advice for a demo. It is not a diagnosis. In the full service, your doctor or nurse can review your plan.',
+    ja: 'デモ用の、研究に基づく一般的なアドバイスです。診断ではありません。本番のサービスでは、かかりつけの医師や看護師がプランを確認できます。',
+    sv: 'Allmänna, forskningsbaserade råd för en demo. Det är ingen diagnos. I den riktiga tjänsten kan din läkare eller sjuksköterska granska planen.'
+  },
+  toGroup: { en: 'Meet your group', ja: 'グループを見る', sv: 'Se din grupp' },
+  waitingTitle: { en: 'You are on the list', ja: '参加登録が完了しました', sv: 'Du är med' },
+  waitingText: {
+    en: '{n} people have joined so far. Your group appears here when the presenter forms the groups.',
+    ja: '現在{n}人が参加しています。発表者がグループを作ると、ここに表示されます。',
+    sv: '{n} personer är med hittills. Din grupp visas här när presentatören bildar grupperna.'
+  },
+  keepOpen: { en: 'Keep this page open.', ja: 'このページを開いたままにしてください。', sv: 'Låt sidan vara öppen.' },
+  findingTitle: { en: 'Finding your group', ja: 'グループを探しています', sv: 'Letar efter din grupp' },
+  rehearsalNote: {
+    en: 'Rehearsal mode: the other members are sample people.',
+    ja: '練習モード：ほかのメンバーはサンプルの参加者です。',
+    sv: 'Övningsläge: de andra medlemmarna är exempelpersoner.'
+  },
+  closed: {
+    en: 'This session is no longer taking new people, so no group was formed for you. Your plan above still applies.',
+    ja: 'このセッションは受付を終了しているため、グループは作成されませんでした。上のプランはそのままご利用いただけます。',
+    sv: 'Den här sessionen tar inte emot fler, så ingen grupp bildades åt dig. Din plan ovan gäller fortfarande.'
+  },
+  lateJoin: {
+    en: 'You joined after the groups were formed. In the full service you would join the next group that starts near you.',
+    ja: 'グループ作成後に参加されたため、今回はグループに入っていません。本番のサービスでは、近くで次に始まるグループに参加できます。',
+    sv: 'Du gick med efter att grupperna bildades. I den riktiga tjänsten skulle du gå med i nästa grupp som startar nära dig.'
+  },
+  offline: {
+    en: 'Cannot reach the server. Check your connection; the page keeps trying.',
+    ja: 'サーバーに接続できません。通信環境を確認してください。再接続を続けています。',
+    sv: 'Kan inte nå servern. Kontrollera anslutningen; sidan fortsätter att försöka.'
+  },
+  yourGroup: { en: 'Your group', ja: 'あなたのグループ', sv: 'Din grupp' },
+  members: { en: 'Members', ja: 'メンバー', sv: 'Medlemmar' },
+  you: { en: 'you', ja: 'あなた', sv: 'du' },
+  champion: { en: 'Peer champion', ja: 'まとめ役', sv: 'Gruppvärd' },
+  when: { en: 'When', ja: 'いつ', sv: 'När' },
+  where: { en: 'Where', ja: 'どこで', sv: 'Var' },
+  whyMatched: { en: 'Why you were matched', ja: 'このグループになった理由', sv: 'Därför matchades ni' },
+  firstMeeting: { en: 'First meeting, step by step', ja: '初回の流れ', sv: 'Första träffen, steg för steg' },
+  firstMonth: { en: 'The first month', ja: '最初の1か月', sv: 'Första månaden' },
+  bring: { en: 'Bring', ja: '持ち物', sv: 'Ta med' },
+  safety: { en: 'Safety', ja: '安全のために', sv: 'Säkerhet' },
+  championTitle: { en: 'Your peer champion', ja: 'まとめ役について', sv: 'Er gruppvärd' },
+  agreements: { en: 'Group agreements', ja: 'グループの約束', sv: 'Gruppens överenskommelser' },
+  afterEach: { en: 'After each meeting', ja: '毎回の活動のあと', sv: 'Efter varje träff' },
+  demoGroupNote: {
+    en: 'This is a demo, so you do not need to go anywhere. This is what your group would do.',
+    ja: 'これはデモなので、実際にどこかへ行く必要はありません。あなたのグループが行う活動の例です。',
+    sv: 'Det här är en demo, så du behöver inte gå någonstans. Så här skulle din grupp göra.'
+  },
+  startOver: { en: 'Start over', ja: '最初からやり直す', sv: 'Börja om' },
+  /* presenter screen */
+  scanToTry: { en: 'Scan to try it', ja: 'スキャンして体験', sv: 'Skanna och testa' },
+  joinedLabel: { en: 'people have joined', ja: '人が参加しています', sv: 'personer är med' },
+  noneYet: { en: 'Waiting for the first person to join', ja: '最初の参加者を待っています', sv: 'Väntar på första deltagaren' },
+  goalsTitle: { en: 'What people want to improve', ja: '改善したいこと', sv: 'Vad folk vill förbättra' },
+  prefTitle: { en: 'Preferred group activity', ja: '希望するグループ活動', sv: 'Önskad gruppaktivitet' },
+  formGroups: { en: 'Form groups', ja: 'グループを作る', sv: 'Bilda grupper' },
+  backToJoin: { en: 'Back to joining', ja: '参加受付に戻る', sv: 'Tillbaka till anmälan' },
+  addSample: { en: 'Add 12 sample people', ja: 'サンプル参加者を12人追加', sv: 'Lägg till 12 exempelpersoner' },
+  newSession: { en: 'New session', ja: '新しいセッション', sv: 'Ny session' },
+  wipe: { en: 'Delete all data', ja: '全データを削除', sv: 'Radera all data' },
+  wipeConfirm: { en: 'Tap again to delete every name and answer', ja: 'もう一度押すと、すべての名前と回答を削除します', sv: 'Tryck igen för att radera alla namn och svar' },
+  pinLabel: { en: 'Presenter PIN', ja: '発表者PIN', sv: 'Presentatörs-PIN' },
+  unlock: { en: 'Unlock', ja: 'ロック解除', sv: 'Lås upp' },
+  badPin: { en: 'Wrong PIN.', ja: 'PINが違います。', sv: 'Fel PIN.' },
+  live: { en: 'Live', ja: 'ライブ', sv: 'Live' },
+  rehearsal: { en: 'Rehearsal mode', ja: '練習モード', sv: 'Övningsläge' },
+  rehearsalScreen: {
+    en: 'Phones cannot join until the live server is set up. Sample people show how the grouping works.',
+    ja: 'ライブ用サーバーを設定するまで、スマートフォンからは参加できません。サンプル参加者でグループ分けの様子を確認できます。',
+    sv: 'Telefoner kan inte gå med förrän liveservern är uppsatt. Exempelpersonerna visar hur grupperna bildas.'
+  },
+  groupsSummary: { en: '{n} people · {g} groups', ja: '{n}人 · {g}グループ', sv: '{n} personer · {g} grupper' },
+  needMore: { en: 'At least 3 people are needed to form groups.', ja: 'グループを作るには3人以上必要です。', sv: 'Minst 3 personer behövs för att bilda grupper.' },
+  session: { en: 'Session', ja: 'セッション', sv: 'Session' },
+  serverError: { en: 'The server did not answer. Try again.', ja: 'サーバーから応答がありません。もう一度お試しください。', sv: 'Servern svarade inte. Försök igen.' },
+  groupsNote: { en: 'Each person’s phone now shows their group and what it would do.', ja: '各参加者のスマートフォンに、所属グループと活動内容が表示されています。', sv: 'Varje persons telefon visar nu deras grupp och vad den skulle göra.' },
+  sampleTag: { en: 'sample', ja: 'サンプル', sv: 'exempel' }
+};
+
+/* =====================================================================
+   3. QUESTIONS — 10 everyday questions, no medical or sensitive ones.
+   ===================================================================== */
+const GOAL_PHRASE = {
+  move: { en: 'moving more', ja: 'もっと体を動かす', sv: 'röra dig mer' },
+  strength: { en: 'building strength and balance', ja: '筋力とバランスをつける', sv: 'träna styrka och balans' },
+  food: { en: 'eating better', ja: '食生活を整える', sv: 'äta bättre' },
+  sleep: { en: 'sleeping better', ja: 'よく眠る', sv: 'sova bättre' },
+  social: { en: 'meeting more people', ja: '人とのつながりを増やす', sv: 'träffa fler människor' }
+};
+
+const QUESTIONS = [
+  { id: 'goals', multi: 2,
+    text: { en: 'What would you most like to improve?', ja: 'いちばん改善したいことは何ですか？', sv: 'Vad vill du helst förbättra?' },
+    sub: { en: 'Choose up to two.', ja: '2つまで選べます。', sv: 'Välj upp till två.' },
+    options: [
+      { v: 'move', en: 'Move more', ja: 'もっと体を動かす', sv: 'Röra mig mer' },
+      { v: 'strength', en: 'A stronger body and better balance', ja: '筋力とバランスをつける', sv: 'Starkare kropp och bättre balans' },
+      { v: 'food', en: 'Eat better', ja: '食生活を整える', sv: 'Äta bättre' },
+      { v: 'sleep', en: 'Sleep better', ja: 'よく眠る', sv: 'Sova bättre' },
+      { v: 'social', en: 'Meet more people', ja: '人とのつながりを増やす', sv: 'Träffa fler människor' }
+    ] },
+  { id: 'act',
+    text: { en: 'On how many days a week are you active for 30 minutes or more?', ja: '30分以上体を動かす日は、週に何日ありますか？', sv: 'Hur många dagar i veckan är du aktiv i minst 30 minuter?' },
+    sub: { en: 'Walking, cycling, gardening, sport: anything that makes you a little out of breath.', ja: '散歩、自転車、庭仕事、スポーツなど、少し息がはずむ程度の活動です。', sv: 'Promenader, cykling, trädgårdsarbete, idrott: allt som gör dig lite andfådd.' },
+    options: [
+      { v: 0, en: 'Less than one day', ja: '1日未満', sv: 'Färre än en dag' },
+      { v: 1, en: '1–2 days', ja: '1〜2日', sv: '1–2 dagar' },
+      { v: 2, en: '3–4 days', ja: '3〜4日', sv: '3–4 dagar' },
+      { v: 3, en: '5 days or more', ja: '5日以上', sv: '5 dagar eller fler' }
+    ] },
+  { id: 'str',
+    text: { en: 'Do you do anything that builds strength or balance?', ja: '筋力やバランスをきたえる運動をしていますか？', sv: 'Gör du något som bygger styrka eller balans?' },
+    sub: { en: 'For example the gym, yoga, carrying heavy things or balance exercises.', ja: 'ジム、ヨガ、重い物を運ぶ、バランス運動など。', sv: 'Till exempel gym, yoga, att bära tungt eller balansövningar.' },
+    options: [
+      { v: 0, en: 'No, not really', ja: 'ほとんどしない', sv: 'Nej, inte direkt' },
+      { v: 1, en: 'Sometimes', ja: 'ときどき', sv: 'Ibland' },
+      { v: 2, en: 'Twice a week or more', ja: '週2回以上', sv: 'Två gånger i veckan eller mer' }
+    ] },
+  { id: 'veg',
+    text: { en: 'How many portions of fruit and vegetables do you eat on a typical day?', ja: 'ふだん、果物と野菜を1日に何皿くらい食べますか？', sv: 'Hur många portioner frukt och grönsaker äter du en vanlig dag?' },
+    sub: { en: 'One portion is about a handful.', ja: '1皿は、片手にのるくらいの量です。', sv: 'En portion är ungefär en handfull.' },
+    options: [
+      { v: 0, en: '0–1', ja: '0〜1皿', sv: '0–1' },
+      { v: 1, en: '2–3', ja: '2〜3皿', sv: '2–3' },
+      { v: 2, en: '4', ja: '4皿', sv: '4' },
+      { v: 3, en: '5 or more', ja: '5皿以上', sv: '5 eller fler' }
+    ] },
+  { id: 'sleep',
+    text: { en: 'How do you usually feel when you wake up?', ja: '朝起きたとき、たいていどう感じますか？', sv: 'Hur känner du dig oftast när du vaknar?' },
+    options: [
+      { v: 0, en: 'Rested', ja: 'よく休めている', sv: 'Utvilad' },
+      { v: 1, en: 'It varies', ja: '日による', sv: 'Det varierar' },
+      { v: 2, en: 'Tired on most days', ja: 'たいてい疲れている', sv: 'Trött de flesta dagar' }
+    ] },
+  { id: 'social',
+    text: { en: 'How often do you do something with other people, outside work?', ja: '仕事以外で、人と一緒に何かをすることはどのくらいありますか？', sv: 'Hur ofta gör du något tillsammans med andra, utanför jobbet?' },
+    sub: { en: 'For example a meal, a walk or a club.', ja: '食事、散歩、サークル活動など。', sv: 'Till exempel en måltid, en promenad eller en förening.' },
+    options: [
+      { v: 0, en: 'Most days', ja: 'ほぼ毎日', sv: 'De flesta dagar' },
+      { v: 1, en: 'Every week', ja: '毎週', sv: 'Varje vecka' },
+      { v: 2, en: 'About once a month', ja: '月に1回くらい', sv: 'Ungefär en gång i månaden' },
+      { v: 3, en: 'Rarely', ja: 'ほとんどない', sv: 'Sällan' }
+    ] },
+  { id: 'barrier', branch: true,
+    text: {
+      en: 'What makes {goal} hardest for you?',
+      ja: '「{goal}」ために、いちばんの壁になっているのは何ですか？',
+      sv: 'Vad är det största hindret för att {goal}?'
+    },
+    sub: { en: 'Your answer changes the tips you get.', ja: '答えによって、アドバイスの内容が変わります。', sv: 'Ditt svar styr vilka tips du får.' },
+    options: [
+      { v: 'time', en: 'Not enough time', ja: '時間がない', sv: 'Jag har inte tid' },
+      { v: 'alone', en: 'No one to do it with', ja: '一緒にする人がいない', sv: 'Ingen att göra det med' },
+      { v: 'start', en: 'I don’t know where to start', ja: '何から始めればいいかわからない', sv: 'Jag vet inte var jag ska börja' },
+      { v: 'energy', en: 'Low energy or motivation', ja: '気力ややる気が出ない', sv: 'Lite ork eller motivation' },
+      { v: 'access', en: 'The weather, or getting there', ja: '天候や移動が大変', sv: 'Vädret, eller att ta sig dit' }
+    ] },
+  { id: 'pref',
+    text: { en: 'Which group activity would you enjoy most?', ja: 'どのグループ活動がいちばん楽しそうですか？', sv: 'Vilken gruppaktivitet skulle du tycka mest om?' },
+    options: [
+      { v: 'walk', en: 'Walking group', ja: 'ウォーキンググループ', sv: 'Promenadgrupp' },
+      { v: 'strength', en: 'Strength and balance group', ja: '筋力・バランス教室', sv: 'Styrke- och balansgrupp' },
+      { v: 'cook', en: 'Cooking club', ja: '料理クラブ', sv: 'Matlagningsklubb' },
+      { v: 'any', en: 'Suggest one for me', ja: 'おまかせ', sv: 'Föreslå en åt mig' }
+    ] },
+  { id: 'slots', multi: 4,
+    text: { en: 'When are you usually free?', ja: 'ふだん空いている時間帯はいつですか？', sv: 'När brukar du ha tid?' },
+    sub: { en: 'Choose all that fit.', ja: '当てはまるものをすべて選んでください。', sv: 'Välj alla som passar.' },
+    options: [
+      { v: 'am', en: 'Weekday mornings', ja: '平日の午前', sv: 'Vardagsförmiddagar' },
+      { v: 'pm', en: 'Weekday afternoons', ja: '平日の午後', sv: 'Vardagseftermiddagar' },
+      { v: 'eve', en: 'Weekday evenings', ja: '平日の夕方・夜', sv: 'Vardagskvällar' },
+      { v: 'we', en: 'Weekends', ja: '週末', sv: 'Helger' }
+    ] },
+  { id: 'style',
+    text: { en: 'In a group, what would you like most?', ja: 'グループでは、どんな関わり方がいいですか？', sv: 'Vad vill du helst i en grupp?' },
+    options: [
+      { v: 'same', en: 'To go at the same pace as the others', ja: '自分と同じペースの人と一緒に', sv: 'Att gå i samma takt som de andra' },
+      { v: 'mix', en: 'To learn from people with other skills', ja: '得意分野の違う人から学びたい', sv: 'Att lära mig av folk som kan andra saker' },
+      { v: 'lead', en: 'To help others or lead the group', ja: '人を手伝ったり、まとめ役をしたい', sv: 'Att hjälpa andra eller leda gruppen' }
+    ] }
+];
+
+/* =====================================================================
+   4. PLAN CARDS — one per area, with personalised reasons and sources.
+   ===================================================================== */
+const RECS = {
+  move: {
+    title: { en: 'A daily brisk walk', ja: '毎日、きびきび歩く', sv: 'En rask promenad varje dag' },
+    need: {
+      0: { en: 'You are active on less than one day a week. Walking is the easiest place to start, and the first steps bring the biggest gain.', ja: '体を動かす日が週1日未満です。歩くことはいちばん始めやすく、最初の一歩が最も大きな効果をもたらします。', sv: 'Du är aktiv färre än en dag i veckan. Promenader är lättast att börja med, och de första stegen ger störst vinst.' },
+      1: { en: 'You are active on 1–2 days a week. A few more walking days is where you would gain the most.', ja: '体を動かす日は週1〜2日です。歩く日をあと数日増やすことで、最も大きな効果が期待できます。', sv: 'Du är aktiv 1–2 dagar i veckan. Några fler promenaddagar ger dig mest.' }
+    },
+    goal: { en: 'You also chose moving more as a goal.', ja: '目標にも「もっと体を動かす」を選んでいます。', sv: 'Du valde också att röra dig mer som mål.' },
+    fallback: { en: 'You are already fairly active. A daily walk protects what you have built.', ja: 'すでに比較的よく体を動かしています。毎日の散歩で、その習慣を守りましょう。', sv: 'Du är redan ganska aktiv. En daglig promenad håller kvar det du har byggt upp.' },
+    steps: [
+      { en: 'A 10-minute walk after one meal every day.', ja: '1日1回、食後に10分歩く。', sv: 'En promenad på 10 minuter efter en måltid varje dag.' },
+      { en: 'Build up to 30 minutes on 5 days a week, at a pace where you can talk but not sing.', ja: '週5日、30分まで少しずつ延ばす。会話はできても歌えない程度の速さで。', sv: 'Öka till 30 minuter fem dagar i veckan, i en takt där du kan prata men inte sjunga.' },
+      { en: 'Aim for 6,000–8,000 steps a day. Vary the route and add a gentle hill.', ja: '1日6,000〜8,000歩を目標に。道を変えたり、ゆるやかな坂を加えたりする。', sv: 'Sikta på 6 000–8 000 steg om dagen. Variera rundan och lägg till en lätt backe.' }
+    ],
+    evidence: { en: 'For adults over 60, the benefit of daily steps levels off at about 6,000–8,000 steps a day (meta-analysis of 15 cohorts).', ja: '60歳以上では、1日の歩数による効果は約6,000〜8,000歩で頭打ちになります（15のコホート研究のメタ解析）。', sv: 'För vuxna över 60 planar nyttan av dagliga steg ut vid cirka 6 000–8 000 steg om dagen (metaanalys av 15 kohorter).' },
+    refs: [
+      { label: 'Paluch et al., Lancet Public Health 2022', url: 'https://doi.org/10.1016/S2468-2667(21)00302-9' },
+      { label: 'WHO guidelines on physical activity, 2020', url: 'https://doi.org/10.1136/bjsports-2020-102955' }
+    ]
+  },
+  strength: {
+    title: { en: 'Strength and balance, twice a week', ja: '週2回の筋力・バランス運動', sv: 'Styrka och balans två gånger i veckan' },
+    need: {
+      0: { en: 'You do not train strength or balance yet. Muscle and balance fade with age unless they are used, and this is what prevents falls.', ja: 'まだ筋力やバランスの運動をしていません。筋力とバランスは、使わなければ年齢とともに衰えます。この運動が転倒予防の鍵です。', sv: 'Du tränar inte styrka eller balans ännu. Muskler och balans försvagas med åren om de inte används, och det är det här som förebygger fall.' },
+      1: { en: 'You train strength sometimes. Making it a fixed twice a week is where the benefit comes.', ja: '筋力運動はときどきしています。週2回の習慣にすることで効果が出ます。', sv: 'Du tränar styrka ibland. Att göra det två gånger i veckan, varje vecka, är där nyttan kommer.' }
+    },
+    goal: { en: 'You also chose a stronger body and better balance as a goal.', ja: '目標にも「筋力とバランスをつける」を選んでいます。', sv: 'Du valde också starkare kropp och bättre balans som mål.' },
+    fallback: { en: 'You already train strength regularly. Keep it up and add balance exercises.', ja: 'すでに定期的に筋力運動をしています。続けながら、バランス運動も加えましょう。', sv: 'Du tränar redan styrka regelbundet. Fortsätt, och lägg till balansövningar.' },
+    steps: [
+      { en: 'Stand up from a chair and sit down again 5 times, twice a day.', ja: '椅子から立ち上がって座る動作を5回、1日2回。', sv: 'Res dig från en stol och sätt dig igen 5 gånger, två gånger om dagen.' },
+      { en: 'Six exercises (sit-to-stand, wall push-up, heel raise, one-leg stand, step-up, heel-to-toe walk), 2 rounds, twice a week.', ja: '6種目（椅子からの立ち上がり、壁腕立て、かかと上げ、片脚立ち、踏み台昇降、つぎ足歩行）を2セット、週2回。', sv: 'Sex övningar (uppresning från stol, armhävning mot vägg, tåhävning, stå på ett ben, steg upp på pall, tå-häl-gång), 2 varv, två gånger i veckan.' },
+      { en: 'Add repetitions. When it feels easy, slow each movement to a count of three.', ja: '回数を増やし、楽になったら1回を3秒かけてゆっくり行う。', sv: 'Öka antalet. När det känns lätt, gör varje rörelse långsamt på tre.' }
+    ],
+    evidence: { en: 'Exercise programmes with balance and strength training reduce the rate of falls in older people by about 23% (Cochrane review).', ja: 'バランスと筋力のトレーニングを含む運動プログラムは、高齢者の転倒率を約23%減らします（コクランレビュー）。', sv: 'Träningsprogram med balans- och styrketräning minskar antalet fall hos äldre med cirka 23 % (Cochrane-översikt).' },
+    refs: [
+      { label: 'Sherrington et al., Cochrane 2019', url: 'https://doi.org/10.1002/14651858.CD012424.pub2' },
+      { label: 'WHO guidelines on physical activity, 2020', url: 'https://doi.org/10.1136/bjsports-2020-102955' }
+    ]
+  },
+  food: {
+    title: { en: 'Five portions of fruit and vegetables', ja: '果物と野菜を1日5皿', sv: 'Fem portioner frukt och grönsaker' },
+    need: {
+      0: { en: 'You eat about 0–1 portions a day. Each extra portion counts most at this level.', ja: '現在、1日0〜1皿程度です。この段階では、1皿増やすごとの効果が大きくなります。', sv: 'Du äter ungefär 0–1 portioner om dagen. På den nivån gör varje extra portion mest skillnad.' },
+      1: { en: 'You eat about 2–3 portions a day. Two or three more bring you to the level linked to the lowest risk.', ja: '現在、1日2〜3皿程度です。あと2〜3皿増やすと、リスクが最も低い水準に届きます。', sv: 'Du äter ungefär 2–3 portioner om dagen. Två eller tre till tar dig till nivån med lägst risk.' },
+      2: { en: 'You eat about 4 portions a day. One more reaches the level linked to the lowest risk.', ja: '現在、1日4皿程度です。あと1皿で、リスクが最も低い水準に届きます。', sv: 'Du äter ungefär 4 portioner om dagen. En till når nivån med lägst risk.' }
+    },
+    goal: { en: 'You also chose eating better as a goal.', ja: '目標にも「食生活を整える」を選んでいます。', sv: 'Du valde också att äta bättre som mål.' },
+    fallback: { en: 'You already eat five a day. Keep the variety: different colours and seasonal produce.', ja: 'すでに1日5皿食べています。色や旬を意識して、いろいろな種類を。', sv: 'Du äter redan fem om dagen. Behåll variationen: olika färger och säsongens råvaror.' },
+    steps: [
+      { en: 'Add one vegetable to lunch and one to dinner.', ja: '昼食と夕食に、野菜を1品ずつ足す。', sv: 'Lägg till en grönsak till lunch och en till middag.' },
+      { en: 'Fruit with breakfast, and half the plate vegetables at one meal a day.', ja: '朝食に果物を。1日1食は、皿の半分を野菜に。', sv: 'Frukt till frukost, och halva tallriken grönsaker vid ett mål om dagen.' },
+      { en: 'Two fruit and three vegetables a day. Frozen and canned count too; choose low-salt.', ja: '1日に果物2皿と野菜3皿。冷凍や缶詰でもかまいません（減塩のものを）。', sv: 'Två frukter och tre grönsaker om dagen. Fryst och konserverat räknas också; välj lite salt.' }
+    ],
+    evidence: { en: 'About 5 servings a day (2 fruit, 3 vegetables) was linked to 13% lower mortality than 2 servings, and more gave no extra benefit (26 cohorts).', ja: '1日約5皿（果物2・野菜3）は、2皿と比べて死亡リスクが13%低く、それ以上増やしても追加の効果はありませんでした（26のコホート研究）。', sv: 'Cirka 5 portioner om dagen (2 frukt, 3 grönsaker) var kopplat till 13 % lägre dödlighet än 2 portioner, och mer gav ingen extra nytta (26 kohorter).' },
+    refs: [ { label: 'Wang et al., Circulation 2021', url: 'https://doi.org/10.1161/CIRCULATIONAHA.120.048996' } ]
+  },
+  sleep: {
+    title: { en: 'A steady sleep rhythm with morning daylight', ja: '朝の光で、睡眠リズムを整える', sv: 'En jämn sömnrytm med morgonljus' },
+    need: {
+      2: { en: 'You wake up tired on most days. A fixed rhythm, daylight and daytime activity are the first things to try.', ja: 'たいてい疲れて目覚めています。決まったリズム、日光、日中の活動が、まず試すべきことです。', sv: 'Du vaknar trött de flesta dagar. En fast rytm, dagsljus och aktivitet under dagen är det första att prova.' },
+      1: { en: 'Your sleep varies. A steadier rhythm often evens it out.', ja: '睡眠に日によってむらがあります。リズムを一定にすると安定しやすくなります。', sv: 'Din sömn varierar. En jämnare rytm brukar jämna ut den.' }
+    },
+    goal: { en: 'You also chose sleeping better as a goal.', ja: '目標にも「よく眠る」を選んでいます。', sv: 'Du valde också att sova bättre som mål.' },
+    fallback: { en: 'You usually wake up rested. Protect it with a regular rhythm.', ja: 'たいていよく休めています。規則正しいリズムで、それを守りましょう。', sv: 'Du vaknar oftast utvilad. Skydda det med en regelbunden rytm.' },
+    steps: [
+      { en: 'Get up at the same time every day, and spend 20 minutes outdoors in the morning.', ja: '毎日同じ時刻に起き、朝20分ほど屋外で過ごす。', sv: 'Gå upp samma tid varje dag och var ute 20 minuter på morgonen.' },
+      { en: 'No coffee or tea after lunch. Wind down for 30 minutes before bed, with screens away.', ja: '昼食後はカフェインを含む飲み物を控える。寝る前の30分は画面を見ずに、静かに過ごす。', sv: 'Inget kaffe eller te efter lunch. Varva ner 30 minuter före sänggåendet, utan skärmar.' },
+      { en: 'Keep the same rhythm at weekends. If sleep problems last for months, talk to your doctor or nurse.', ja: '週末も同じリズムを保つ。睡眠の悩みが何か月も続く場合は、医師や看護師に相談する。', sv: 'Håll samma rytm på helger. Om sömnproblemen håller i sig i månader, prata med läkare eller sjuksköterska.' }
+    ],
+    evidence: { en: 'Regular exercise moderately improves sleep quality (meta-analysis of 66 studies).', ja: '定期的な運動は、睡眠の質を中程度改善します（66件の研究のメタ解析）。', sv: 'Regelbunden motion förbättrar sömnkvaliteten måttligt (metaanalys av 66 studier).' },
+    refs: [ { label: 'Kredlow et al., J Behav Med 2015', url: 'https://doi.org/10.1007/s10865-015-9617-6' } ]
+  },
+  social: {
+    title: { en: 'One shared activity every week', ja: '週に1回、誰かと一緒に活動する', sv: 'En gemensam aktivitet varje vecka' },
+    need: {
+      3: { en: 'You rarely do things with others outside work. Regular contact is one of the strongest protections for health in later life.', ja: '仕事以外で人と何かをすることがほとんどありません。定期的なつながりは、年齢を重ねてからの健康を守る最も強い要因の一つです。', sv: 'Du gör sällan saker med andra utanför jobbet. Regelbunden kontakt är ett av de starkaste skydden för hälsan senare i livet.' },
+      2: { en: 'You do something with others about once a month. Making it weekly is where the benefit lies.', ja: '人と一緒に何かをするのは月1回程度です。毎週にすることで効果が期待できます。', sv: 'Du gör något med andra ungefär en gång i månaden. Att göra det varje vecka är där nyttan finns.' }
+    },
+    goal: { en: 'You also chose meeting more people as a goal.', ja: '目標にも「人とのつながりを増やす」を選んでいます。', sv: 'Du valde också att träffa fler människor som mål.' },
+    fallback: { en: 'You already see people often. A weekly group can combine that with your other goals.', ja: 'すでによく人と会っています。週1回のグループで、ほかの目標と組み合わせることができます。', sv: 'Du träffar redan folk ofta. En veckogrupp kan kombinera det med dina andra mål.' },
+    steps: [
+      { en: 'Say yes to one invitation, or contact someone you have not seen for a while.', ja: '誘いを1つ受ける、またはしばらく会っていない人に連絡する。', sv: 'Tacka ja till en inbjudan, eller hör av dig till någon du inte har träffat på länge.' },
+      { en: 'Join a group that meets every week, like the one on the next page.', ja: '次のページのような、毎週集まるグループに参加する。', sv: 'Gå med i en grupp som träffas varje vecka, som den på nästa sida.' },
+      { en: 'Bring someone along, or offer to welcome new members.', ja: '誰かを誘って一緒に参加する。新しいメンバーを迎える役も引き受けてみる。', sv: 'Ta med någon, eller erbjud dig att ta emot nya medlemmar.' }
+    ],
+    evidence: { en: 'People with stronger social relationships had 50% higher odds of survival (148 studies). In Japan, taking part in community salons roughly halved the risk of disability over five years.', ja: '社会的なつながりが強い人は、生存の可能性が50%高くなりました（148件の研究）。日本では、地域のサロンへの参加により、5年間で要介護になるリスクがほぼ半減しました。', sv: 'Personer med starkare sociala relationer hade 50 % högre chans att överleva (148 studier). I Japan halverade deltagande i lokala träffpunkter ungefär risken för funktionsnedsättning över fem år.' },
+    refs: [
+      { label: 'Holt-Lunstad et al., PLoS Med 2010', url: 'https://doi.org/10.1371/journal.pmed.1000316' },
+      { label: 'Hikichi et al., J Epidemiol Community Health 2015', url: 'https://doi.org/10.1136/jech-2014-205345' }
+    ]
+  }
+};
+
+const AREA_LABEL = {
+  move: { en: 'Activity', ja: '活動量', sv: 'Aktivitet' },
+  strength: { en: 'Strength and balance', ja: '筋力・バランス', sv: 'Styrka och balans' },
+  food: { en: 'Food', ja: '食事', sv: 'Mat' },
+  sleep: { en: 'Sleep', ja: '睡眠', sv: 'Sömn' },
+  social: { en: 'Social life', ja: '人とのつながり', sv: 'Socialt liv' }
+};
+
+/* Tips for the hurdle the person named (COM-B: capability, opportunity, motivation). */
+const HURDLE_TIPS = {
+  time: { en: 'Tie it to something you already do every day, like after breakfast or after the news. Short and fixed beats long and rare.', ja: '毎日の習慣に結びつけましょう（朝食のあと、ニュースのあとなど）。短くても決まった時間に行うほうが、長くてまれな活動より続きます。', sv: 'Koppla det till något du redan gör varje dag, som efter frukosten eller efter nyheterna. Kort och fast slår långt och sällan.' },
+  alone: { en: 'That is what your group is for. People who are active together tend to keep going for longer.', ja: 'そのためのグループです。誰かと一緒に取り組む人ほど、長く続けられる傾向があります。', sv: 'Det är därför du får en grupp. Den som är aktiv tillsammans med andra brukar hålla i längre.' },
+  start: { en: 'Do only the first step this week. Your group’s peer champion has done it before and can show you how.', ja: '今週は最初のステップだけで十分です。グループのまとめ役は経験者なので、やり方を教えてくれます。', sv: 'Gör bara första steget den här veckan. Gruppvärden har gjort det förut och kan visa hur.' },
+  energy: { en: 'Start smaller than feels useful: five minutes counts. Energy often grows once you are moving.', ja: '物足りないくらい小さく始めましょう。5分でも意味があります。動き始めると元気が出てくることがよくあります。', sv: 'Börja mindre än det känns meningsfullt: fem minuter räknas. Orken växer ofta när du väl har kommit igång.' },
+  access: { en: 'Have a bad-weather plan, such as an indoor walk in a shopping centre or the strength routine at home.', ja: '悪天候の日の代わりを決めておきましょう。ショッピングセンターでの屋内ウォーキングや、自宅での筋力運動など。', sv: 'Ha en plan för dåligt väder, till exempel en promenad inomhus i ett köpcentrum eller styrkeövningarna hemma.' }
+};
+
+/* =====================================================================
+   5. GROUP TYPES — what each group actually does.
+   ===================================================================== */
+const SLOT_PHRASE = {
+  am: { en: 'on weekday mornings', ja: '平日の午前', sv: 'på vardagsförmiddagar' },
+  pm: { en: 'on weekday afternoons', ja: '平日の午後', sv: 'på vardagseftermiddagar' },
+  eve: { en: 'on weekday evenings', ja: '平日の夕方', sv: 'på vardagskvällar' },
+  we: { en: 'at weekends', ja: '週末', sv: 'på helger' }
+};
+
+const GROUP_TYPES = {
+  walk: {
+    name: { en: 'Walking group', ja: 'ウォーキンググループ', sv: 'Promenadgrupp' },
+    summary: { en: 'Walk together twice a week for about 45 minutes, with coffee or tea at the end.', ja: '週2回、約45分一緒に歩き、最後にお茶を楽しみます。', sv: 'Promenera tillsammans två gånger i veckan i cirka 45 minuter, med fika efteråt.' },
+    where: { en: 'Outside the community centre (in the full service: a partner venue near your home)', ja: '地域の公民館の前（本番では、自宅近くの提携会場）', sv: 'Utanför träffpunkten (i den riktiga tjänsten: en partnerlokal nära dig)' },
+    times: {
+      am: { en: 'Tuesdays and Fridays, 10:00', ja: '毎週火曜・金曜 10:00', sv: 'Tisdagar och fredagar kl. 10.00' },
+      pm: { en: 'Tuesdays and Fridays, 14:00', ja: '毎週火曜・金曜 14:00', sv: 'Tisdagar och fredagar kl. 14.00' },
+      eve: { en: 'Tuesdays and Thursdays, 18:00', ja: '毎週火曜・木曜 18:00', sv: 'Tisdagar och torsdagar kl. 18.00' },
+      we: { en: 'Saturdays and Sundays, 10:00', ja: '毎週土曜・日曜 10:00', sv: 'Lördagar och söndagar kl. 10.00' }
+    },
+    session: [
+      ['0:00', { en: 'Meet at the entrance. The peer champion welcomes everyone, and you do a short round of names.', ja: '入口に集合。まとめ役があいさつし、簡単に自己紹介をします。', sv: 'Samling vid entrén. Gruppvärden hälsar välkommen och ni tar en kort presentationsrunda.' }],
+      ['0:05', { en: 'Warm up for 3 minutes: easy walking, ankle circles, shoulder rolls.', ja: '3分間の準備運動：ゆっくり歩く、足首回し、肩回し。', sv: 'Värm upp i 3 minuter: lugn gång, fotledscirklar, axelrullningar.' }],
+      ['0:10', { en: 'Walk for 20 minutes at talking pace. The slowest walker sets the pace.', ja: '会話できる速さで20分歩きます。いちばんゆっくりな人にペースを合わせます。', sv: 'Gå i 20 minuter i pratetakt. Den som går långsammast bestämmer takten.' }],
+      ['0:30', { en: 'Cool down with slow walking and a calf stretch, 5 minutes.', ja: '整理運動：ゆっくり歩き、ふくらはぎを伸ばします（5分）。', sv: 'Varva ner med lugn gång och vadstretch, 5 minuter.' }],
+      ['0:35', { en: 'Coffee or tea, and agree on the next walk.', ja: 'お茶を飲みながら、次回の予定を決めます。', sv: 'Fika, och bestäm nästa promenad.' }]
+    ],
+    month: { en: 'Add 5 minutes of walking each week, up to 40 minutes. In week 4, try a route with a gentle hill.', ja: '毎週5分ずつ延ばし、40分まで。4週目はゆるやかな坂のあるコースに挑戦します。', sv: 'Lägg till 5 minuter varje vecka, upp till 40 minuter. Vecka 4 provar ni en runda med en lätt backe.' },
+    bring: { en: 'Comfortable shoes, water, and clothes for the weather.', ja: '歩きやすい靴、飲み物、天候に合った服装。', sv: 'Bekväma skor, vatten och kläder efter vädret.' }
+  },
+  strength: {
+    name: { en: 'Strength and balance group', ja: '筋力・バランス教室', sv: 'Styrke- och balansgrupp' },
+    summary: { en: 'Train together twice a week for 45 minutes, with chairs for support.', ja: '週2回、椅子を支えにしながら45分間一緒に運動します。', sv: 'Träna tillsammans två gånger i veckan i 45 minuter, med stolar som stöd.' },
+    where: { en: 'The activity room at the community centre', ja: '公民館の多目的室', sv: 'Aktivitetsrummet på träffpunkten' },
+    times: {
+      am: { en: 'Mondays and Thursdays, 10:00', ja: '毎週月曜・木曜 10:00', sv: 'Måndagar och torsdagar kl. 10.00' },
+      pm: { en: 'Mondays and Thursdays, 14:00', ja: '毎週月曜・木曜 14:00', sv: 'Måndagar och torsdagar kl. 14.00' },
+      eve: { en: 'Mondays and Thursdays, 18:30', ja: '毎週月曜・木曜 18:30', sv: 'Måndagar och torsdagar kl. 18.30' },
+      we: { en: 'Saturdays at 10:00, plus one session at home', ja: '毎週土曜 10:00 と、自宅で1回', sv: 'Lördagar kl. 10.00, plus ett pass hemma' }
+    },
+    session: [
+      ['0:00', { en: 'Warm up: march on the spot and swing your arms, 5 minutes.', ja: '準備運動：その場で足踏みと腕振り（5分）。', sv: 'Uppvärmning: marschera på stället och sväng armarna, 5 minuter.' }],
+      ['0:05', { en: 'Sit-to-stand from a chair, 2 × 8.', ja: '椅子からの立ち上がり 8回×2セット。', sv: 'Uppresning från stol, 2 × 8.' }],
+      ['0:10', { en: 'Push-ups against a wall, 2 × 8.', ja: '壁腕立て伏せ 8回×2セット。', sv: 'Armhävningar mot vägg, 2 × 8.' }],
+      ['0:15', { en: 'Heel raises holding the back of a chair, 2 × 10.', ja: '椅子の背につかまってかかと上げ 10回×2セット。', sv: 'Tåhävningar med stöd mot en stolsrygg, 2 × 10.' }],
+      ['0:20', { en: 'Stand on one leg next to the chair, 3 × 10 seconds per leg.', ja: '椅子のそばで片脚立ち 左右10秒×3回。', sv: 'Stå på ett ben bredvid stolen, 3 × 10 sekunder per ben.' }],
+      ['0:25', { en: 'Step up onto a low step, 2 × 8 per leg.', ja: '低い台への踏み台昇降 左右8回×2セット。', sv: 'Kliv upp på ett lågt steg, 2 × 8 per ben.' }],
+      ['0:30', { en: 'Walk heel-to-toe along a line, 3 lengths.', ja: '線の上をつぎ足で歩く 3回。', sv: 'Gå tå mot häl längs en linje, 3 längder.' }],
+      ['0:35', { en: 'Stretch, then tea and a chat.', ja: 'ストレッチのあと、お茶とおしゃべり。', sv: 'Stretcha, sedan te och prat.' }]
+    ],
+    month: { en: 'Add a few repetitions each week. When it feels easy, slow each movement to a count of three.', ja: '毎週少しずつ回数を増やします。楽になったら、1回を3秒かけてゆっくり行います。', sv: 'Lägg till några repetitioner varje vecka. När det känns lätt, gör varje rörelse långsamt på tre.' },
+    bring: { en: 'Comfortable clothes, indoor shoes and water.', ja: '動きやすい服、室内履き、飲み物。', sv: 'Bekväma kläder, inneskor och vatten.' },
+    safety: { en: 'Keep a chair or wall within reach. Stop if you feel dizzy, short of breath or pain in the chest, and tell the peer champion. In the full service, a health check comes first.', ja: '椅子や壁にすぐ手が届くようにします。めまい、息切れ、胸の痛みを感じたらすぐに中止し、まとめ役に伝えてください。本番のサービスでは、事前に健康チェックを行います。', sv: 'Ha en stol eller vägg inom räckhåll. Avbryt om du blir yr, andfådd eller får ont i bröstet, och säg till gruppvärden. I den riktiga tjänsten görs en hälsokontroll först.' }
+  },
+  cook: {
+    name: { en: 'Cooking club', ja: '料理クラブ', sv: 'Matlagningsklubb' },
+    summary: { en: 'Cook and eat a vegetable-rich meal together once a week, for about 90 minutes.', ja: '週1回、約90分。野菜たっぷりの料理を一緒に作って食べます。', sv: 'Laga och ät en grönsaksrik måltid tillsammans en gång i veckan, i cirka 90 minuter.' },
+    where: { en: 'The kitchen at the local meeting place', ja: '地域の集会所の調理室', sv: 'Köket på den lokala träffpunkten' },
+    times: {
+      am: { en: 'Wednesdays, 10:30 (cooking lunch)', ja: '毎週水曜 10:30（昼食づくり）', sv: 'Onsdagar kl. 10.30 (lunch)' },
+      pm: { en: 'Wednesdays, 15:00', ja: '毎週水曜 15:00', sv: 'Onsdagar kl. 15.00' },
+      eve: { en: 'Wednesdays, 17:30 (cooking dinner)', ja: '毎週水曜 17:30（夕食づくり）', sv: 'Onsdagar kl. 17.30 (middag)' },
+      we: { en: 'Sundays, 11:00 (brunch)', ja: '毎週日曜 11:00（ブランチ）', sv: 'Söndagar kl. 11.00 (brunch)' }
+    },
+    session: [
+      ['0:00', { en: 'Choose the day’s recipe card: at least two vegetables, little salt.', ja: 'その日のレシピカードを選びます（野菜2種類以上、減塩）。', sv: 'Välj dagens receptkort: minst två grönsaker, lite salt.' }],
+      ['0:10', { en: 'Split the roles: chopping, cooking, setting the table. Rotate every week.', ja: '役割を分担します：切る、調理する、配膳する。毎週交代します。', sv: 'Dela upp rollerna: hacka, laga, duka. Byt varje vecka.' }],
+      ['0:15', { en: 'Cook together. The person who knows the dish best leads.', ja: '一緒に調理します。その料理にいちばん詳しい人がリードします。', sv: 'Laga maten tillsammans. Den som kan rätten bäst leder.' }],
+      ['1:00', { en: 'Eat together.', ja: 'みんなで食べます。', sv: 'Ät tillsammans.' }],
+      ['1:25', { en: 'Take home the recipe card and one idea to try at home.', ja: 'レシピカードと、家で試すアイデアを1つ持ち帰ります。', sv: 'Ta med receptkortet hem och en idé att prova hemma.' }]
+    ],
+    month: { en: 'Week 1: root vegetable soup with rye bread. Week 2: miso soup full of vegetables, with less salt. Week 3: bean and vegetable stew. Week 4: everyone brings a family recipe.', ja: '1週目：根菜のスープとライ麦パン。2週目：具だくさんの減塩みそ汁。3週目：豆と野菜の煮込み。4週目：それぞれが家庭の味を持ち寄ります。', sv: 'Vecka 1: rotfruktssoppa med rågbröd. Vecka 2: misosoppa full av grönsaker, med mindre salt. Vecka 3: gryta med bönor och grönsaker. Vecka 4: alla tar med ett familjerecept.' },
+    bring: { en: 'An apron, and a container for leftovers.', ja: 'エプロンと、残りを持ち帰る容器。', sv: 'Ett förkläde och en burk för rester.' }
+  }
+};
+
+const GROUP_COMMON = {
+  championText: { en: '{name} is your peer champion: someone who has done this before and wants to help. They keep time, welcome new members and are your contact. They are not a coach or a nurse.', ja: '{name}さんがまとめ役（ピア・チャンピオン）です。経験があり、手助けしたいと考えている人です。時間を管理し、新しいメンバーを迎え、連絡窓口になります。コーチや看護師ではありません。', sv: '{name} är er gruppvärd: någon som har gjort det här förut och vill hjälpa till. Gruppvärden håller tiden, tar emot nya medlemmar och är er kontaktperson, men är varken tränare eller sjuksköterska.' },
+  championYou: { en: 'You are the peer champion for this group, because you said you would like to help others. In the full service, you would get a short training first.', ja: 'あなたがこのグループのまとめ役です（「人を手伝ったり、まとめ役をしたい」と答えたため）。本番のサービスでは、事前に短い研修があります。', sv: 'Du är gruppvärd för den här gruppen, eftersom du sa att du vill hjälpa andra. I den riktiga tjänsten får du en kort utbildning först.' },
+  agreements: [
+    { en: 'Everyone goes at their own pace.', ja: 'それぞれ自分のペースで。', sv: 'Alla går i sin egen takt.' },
+    { en: 'Meet in public places only.', ja: '集まるのは公共の場所だけ。', sv: 'Ni träffas bara på allmänna platser.' },
+    { en: 'First names only.', ja: '呼び名だけで交流します。', sv: 'Bara förnamn.' },
+    { en: 'Tell the peer champion if you cannot come.', ja: '参加できないときは、まとめ役に連絡します。', sv: 'Säg till gruppvärden om du inte kan komma.' }
+  ],
+  after: { en: 'Tap “I went” in the app after each meeting. Once a month, a short check-in adjusts your plan and, if needed, your group.', ja: '活動のあとにアプリで「参加した」をタップします。月に1回の簡単な振り返りで、プランや必要に応じてグループを調整します。', sv: 'Tryck på ”Jag var med” i appen efter varje träff. En gång i månaden justerar en kort uppföljning din plan och vid behov din grupp.' },
+  matchedSame: { en: 'You were matched on three things: you all want this kind of group, {slotWho} free {slot}, and you are at a similar activity level.', ja: 'マッチングの理由は3つです。全員がこの種類のグループを希望していること、{slotWho}{slot}に都合がよいこと、活動量が近いことです。', sv: 'Ni matchades på tre saker: ni vill alla ha den här sortens grupp, {slotWho} tid {slot}, och ni är ungefär lika aktiva.' },
+  matchedMix: { en: 'You were matched on three things: you all want this kind of group, {slotWho} free {slot}, and you bring different cooking experience, so you can learn from each other.', ja: 'マッチングの理由は3つです。全員がこの種類のグループを希望していること、{slotWho}{slot}に都合がよいこと、料理の経験がさまざまで互いに学び合えることです。', sv: 'Ni matchades på tre saker: ni vill alla ha den här sortens grupp, {slotWho} tid {slot}, och ni har olika erfarenhet av matlagning, så ni kan lära av varandra.' },
+  slotAll: { en: 'you are all', ja: '全員が', sv: 'alla har' },
+  slotMost: { en: 'most of you are', ja: 'ほとんどの人が', sv: 'de flesta har' },
+  movedNote: { en: 'Your first choice did not have enough people in this session, so you joined the closest match.', ja: '第一希望の活動はこのセッションで人数が足りなかったため、最も近いグループに入りました。', sv: 'Ditt förstahandsval hade för få deltagare i den här sessionen, så du hamnade i den närmaste matchningen.' }
+};
+
+/* Groups are named after trees found in both countries. */
+const TREES = [
+  { en: 'Birch', ja: '白樺', sv: 'Björk' }, { en: 'Cherry', ja: '桜', sv: 'Körsbär' }, { en: 'Maple', ja: '楓', sv: 'Lönn' },
+  { en: 'Pine', ja: '松', sv: 'Tall' }, { en: 'Oak', ja: '樫', sv: 'Ek' }, { en: 'Willow', ja: '柳', sv: 'Pil' },
+  { en: 'Plum', ja: '梅', sv: 'Plommon' }, { en: 'Rowan', ja: 'ナナカマド', sv: 'Rönn' }, { en: 'Beech', ja: 'ブナ', sv: 'Bok' },
+  { en: 'Linden', ja: '菩提樹', sv: 'Lind' }, { en: 'Spruce', ja: 'トウヒ', sv: 'Gran' }, { en: 'Camellia', ja: '椿', sv: 'Kamelia' },
+  { en: 'Ginkgo', ja: '銀杏', sv: 'Ginkgo' }, { en: 'Cedar', ja: '杉', sv: 'Ceder' }, { en: 'Elm', ja: 'ニレ', sv: 'Alm' },
+  { en: 'Aspen', ja: 'ヤマナラシ', sv: 'Asp' }, { en: 'Alder', ja: 'ハンノキ', sv: 'Al' }, { en: 'Juniper', ja: 'ネズ', sv: 'En' },
+  { en: 'Bamboo', ja: '竹', sv: 'Bambu' }, { en: 'Larch', ja: 'カラマツ', sv: 'Lärk' }
+];
+
+/* Fictional people for rehearsal mode (never real attendees). */
+const SAMPLE_NAMES = ['Haruko', 'Lars', 'Kenji', 'Birgitta', 'Yumi', 'Gunnar', 'Takeshi', 'Karin', 'Aiko', 'Sven', 'Hiroshi', 'Ingrid',
+  'Sachiko', 'Mats', 'Mei', 'Elsa', 'Noriko', 'Olof', 'Yuto', 'Anna', 'Fumiko', 'Bengt', 'Kazuo', 'Margareta'];
+
+/* =====================================================================
+   6. APP LOGIC
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  const LANGS = ['en', 'ja', 'sv'];
+  const LANG_LABEL = { en: 'EN', ja: '日本語', sv: 'SV' };
+  const SPEECH_LANG = { en: 'en-GB', ja: 'ja-JP', sv: 'sv-SE' };
+  const SLOTS = ['am', 'pm', 'eve', 'we'];
+  const TYPES = ['walk', 'strength', 'cook'];
+  const LIVE = !!(CONFIG.supabaseUrl && CONFIG.supabaseKey);
+
+  /* ---------- small helpers ---------- */
+  const $app = document.getElementById('app');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (s, vars) => String(s).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
+  const store = {
+    get(area, key, dflt) { try { const v = window[area].getItem(key); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } },
+    set(area, key, val) { try { window[area].setItem(key, JSON.stringify(val)); } catch (e) { /* storage unavailable */ } },
+    del(area, key) { try { window[area].removeItem(key); } catch (e) { /* ignore */ } }
+  };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function guessLang() {
+    const n = (navigator.language || 'en').toLowerCase();
+    if (n.startsWith('ja')) return 'ja';
+    if (n.startsWith('sv')) return 'sv';
+    return 'en';
+  }
+  function mulberry32(seed) {
+    return function () { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const pick = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
+  function code4() {
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = '';
+    const buf = new Uint32Array(4);
+    try { crypto.getRandomValues(buf); } catch (e) { for (let i = 0; i < 4; i++) buf[i] = Math.floor(Math.random() * 1e9); }
+    for (let i = 0; i < 4; i++) s += A[buf[i] % A.length];
+    return s;
+  }
+
+  /* ---------- participant state (kept per browser tab) ---------- */
+  const PKEY = 'demo.participant.v1';
+  const fresh = () => ({ lang: guessLang(), size: 0, step: 'welcome', qi: 0, name: '', a: {}, pid: null, session: null, joinError: null });
+  let P = Object.assign(fresh(), store.get('sessionStorage', PKEY, {}));
+  const saveP = () => store.set('sessionStorage', PKEY, P);
+
+  /* ---------- presenter state ---------- */
+  const SKEY = 'demo.presenter.v1';
+  let SCR = Object.assign({ lang: 'en', session: null, people: [], groups: null, pin: '', unlocked: !LIVE, wipeArm: false, msg: '' },
+    store.get('localStorage', SKEY, {}));
+  SCR.pin = store.get('sessionStorage', 'demo.pin', '');
+  SCR.unlocked = !LIVE || !!SCR.pin;
+  const saveSCR = () => store.set('localStorage', SKEY, { lang: SCR.lang, session: SCR.session, people: LIVE ? [] : SCR.people, groups: LIVE ? null : SCR.groups });
+
+  const lang = () => (isScreen() ? SCR.lang : P.lang);
+  const t = (o) => (o == null ? '' : (typeof o === 'string' ? o : (o[lang()] != null ? o[lang()] : o.en)));
+  const tx = (key, vars) => fmt(t(S[key]), vars);
+  function isScreen() { return location.hash === '#screen'; }
+  function hashSession() { const m = /^#join-([A-Za-z0-9]{3,8})$/.exec(location.hash); return m ? m[1].toUpperCase() : null; }
+
+  /* ---------- scoring: which three changes matter most ---------- */
+  function needOf(a) {
+    return {
+      move: [3, 2, 1, 0][a.act != null ? a.act : 1],
+      strength: [3, 1.5, 0][a.str != null ? a.str : 1],
+      food: [3, 2, 1, 0][a.veg != null ? a.veg : 1],
+      sleep: [0, 1.5, 3][a.sleep != null ? a.sleep : 0],
+      social: [0, 1, 2, 3][a.social != null ? a.social : 1]
+    };
+  }
+  // Small tie-breaker: falls prevention and activity first, as in the brief's priorities.
+  const PRIOR = { strength: 0.4, move: 0.3, food: 0.2, social: 0.1, sleep: 0 };
+  function buildPlan(a) {
+    const goals = a.goals || [];
+    const need = needOf(a);
+    return Object.keys(need)
+      .map((k) => ({ id: k, need: need[k], goal: goals.includes(k), score: need[k] * 2 + (goals.includes(k) ? 3 : 0) + PRIOR[k] }))
+      .sort((x, y) => y.score - x.score)
+      .slice(0, 3);
+  }
+  function whyText(item, a) {
+    const r = RECS[item.id];
+    const ans = { move: a.act, strength: a.str, food: a.veg, sleep: a.sleep, social: a.social }[item.id];
+    const needLine = r.need[ans];
+    return t(needLine || r.fallback) + (item.goal ? ' ' + t(r.goal) : '');
+  }
+  function groupTypeFor(a, plan) {
+    if (a.pref && a.pref !== 'any') return a.pref;
+    const top = plan[0].id;
+    return top === 'strength' ? 'strength' : top === 'food' ? 'cook' : 'walk';
+  }
+  function profileOf(a) {
+    const plan = buildPlan(a);
+    return {
+      goals: a.goals || [], act: a.act, str: a.str, veg: a.veg, sleep: a.sleep, social: a.social,
+      barrier: a.barrier, pref: a.pref, slots: (a.slots && a.slots.length ? a.slots : ['we']), style: a.style,
+      type: groupTypeFor(a, plan), plan: plan.map((p) => p.id)
+    };
+  }
+
+  /* ---------- matching: people into small groups ---------- */
+  const SIZE = { walk: 5, strength: 5, cook: 4 };
+  const MIN = 3;
+  function level(p) { const f = p.profile; return f.type === 'cook' ? (f.veg || 0) : (f.act || 0) + (f.str || 0) * 0.5; }
+
+  function formGroups(people) {
+    if (!people.length) return [];
+    const buckets = { walk: [], strength: [], cook: [] };
+    people.forEach((p) => buckets[p.profile.type in buckets ? p.profile.type : 'walk'].push({ p, type: p.profile.type, moved: false }));
+    // Fold buckets that are too small into the largest remaining one.
+    for (let guard = 0; guard < 6; guard++) {
+      const nonEmpty = TYPES.filter((k) => buckets[k].length > 0);
+      const small = nonEmpty.filter((k) => buckets[k].length < MIN).sort((x, y) => buckets[x].length - buckets[y].length);
+      if (!small.length || nonEmpty.length < 2) break;
+      const from = small[0];
+      const to = nonEmpty.filter((k) => k !== from).sort((x, y) => buckets[y].length - buckets[x].length)[0];
+      buckets[from].forEach((e) => { e.moved = true; e.type = to; buckets[to].push(e); });
+      buckets[from] = [];
+    }
+    const groups = [];
+    let treeIx = 0;
+    TYPES.forEach((type) => {
+      const list = buckets[type];
+      if (!list.length) return;
+      const slotCount = {};
+      list.forEach((e) => (e.p.profile.slots || []).forEach((s) => { slotCount[s] = (slotCount[s] || 0) + 1; }));
+      list.forEach((e) => {
+        const ss = (e.p.profile.slots && e.p.profile.slots.length) ? e.p.profile.slots : ['we'];
+        e.slot = ss.slice().sort((x, y) => (slotCount[y] || 0) - (slotCount[x] || 0) || SLOTS.indexOf(x) - SLOTS.indexOf(y))[0];
+      });
+      // Similar pace for walking and strength; mixed experience for cooking.
+      list.sort((x, y) => SLOTS.indexOf(x.slot) - SLOTS.indexOf(y.slot) || (type === 'cook' ? 0 : level(x.p) - level(y.p)));
+      let n = Math.max(1, Math.round(list.length / SIZE[type]));
+      while (n > 1 && list.length / n < MIN) n--;
+      const base = Math.floor(list.length / n), extra = list.length % n;
+      let at = 0;
+      for (let g = 0; g < n; g++) {
+        let chunk = list.slice(at, at + base + (g < extra ? 1 : 0));
+        at += chunk.length;
+        if (type === 'cook') chunk = chunk.slice().sort((x, y) => level(y.p) - level(x.p));
+        const cnt = {};
+        chunk.forEach((e) => (e.p.profile.slots || []).forEach((s) => { cnt[s] = (cnt[s] || 0) + 1; }));
+        const slot = SLOTS.slice().sort((x, y) => (cnt[y] || 0) - (cnt[x] || 0) || SLOTS.indexOf(x) - SLOTS.indexOf(y))[0];
+        // Champion: a real person who offered to lead, then any volunteer, then the most experienced.
+        const lead = chunk.find((e) => e.p.profile.style === 'lead' && !e.p.sample && !e.p.profile.sample)
+          || chunk.find((e) => e.p.profile.style === 'lead')
+          || chunk.slice().sort((x, y) => level(y.p) - level(x.p))[0];
+        groups.push({
+          id: 'g' + (groups.length + 1), type, tree: treeIx++, slot,
+          allShare: chunk.every((e) => (e.p.profile.slots || []).includes(slot)),
+          members: chunk.map((e) => ({ id: e.p.id, name: e.p.name, champion: e === lead, moved: e.moved, sample: !!e.p.sample }))
+        });
+      }
+    });
+    return groups;
+  }
+
+  /* ---------- sample people for rehearsal mode ---------- */
+  function samplePerson(i, bias) {
+    const rnd = mulberry32(1000 + i * 7919);
+    const goalsAll = ['move', 'strength', 'food', 'sleep', 'social'];
+    const g1 = pick(rnd, goalsAll); let g2 = pick(rnd, goalsAll); if (g2 === g1) g2 = null;
+    const a = {
+      goals: g2 ? [g1, g2] : [g1], act: Math.floor(rnd() * 4), str: Math.floor(rnd() * 3), veg: Math.floor(rnd() * 4),
+      sleep: Math.floor(rnd() * 3), social: Math.floor(rnd() * 4), barrier: pick(rnd, ['time', 'alone', 'start', 'energy', 'access']),
+      pref: pick(rnd, ['walk', 'walk', 'strength', 'cook', 'any']), slots: [pick(rnd, SLOTS)], style: pick(rnd, ['same', 'same', 'mix', 'lead'])
+    };
+    if (rnd() < 0.5) { const s2 = pick(rnd, SLOTS); if (!a.slots.includes(s2)) a.slots.push(s2); }
+    if (bias) { a.pref = bias.type; if (!a.slots.includes(bias.slot)) a.slots.push(bias.slot); if (a.style === 'lead' && bias.noLead) a.style = 'same'; }
+    return { id: 's' + i, name: SAMPLE_NAMES[i % SAMPLE_NAMES.length], lang: 'en', profile: profileOf(a), sample: true };
+  }
+
+  /* ---------- live server (Supabase, called through its REST API) ---------- */
+  async function rpc(fn, args) {
+    const headers = { 'Content-Type': 'application/json', apikey: CONFIG.supabaseKey };
+    if (/^eyJ/.test(CONFIG.supabaseKey)) headers.Authorization = 'Bearer ' + CONFIG.supabaseKey;
+    const res = await fetch(CONFIG.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(args || {}) });
+    const text = await res.text();
+    let body = null; try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
+    if (!res.ok) { const err = new Error((body && body.message) || ('HTTP ' + res.status)); err.status = res.status; throw err; }
+    return body;
+  }
+
+  /* ---------- speech ---------- */
+  let speaking = null;
+  function speak(text, id) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      if (speaking === id) { speaking = null; render(); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = SPEECH_LANG[lang()]; u.rate = 0.95;
+      u.onend = () => { speaking = null; render(); };
+      speaking = id; window.speechSynthesis.speak(u); render();
+    } catch (e) { speaking = null; }
+  }
+
+  /* ---------- icons ---------- */
+  const MARK = '<svg viewBox="0 0 52 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="currentColor" stroke-width="4" style="color:var(--indigo)"/><circle cx="35" cy="17" r="14" fill="none" stroke="currentColor" stroke-width="4" style="color:var(--kaki)"/></svg>';
+  const ICON = {
+    walk: '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><path d="M17 9l-4 8 5 3-2 8M13 17l-3 4-4 0M17 9l5 5 4 1"/></svg>',
+    strength: '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6v20M22 6v20M6 10v12M26 10v12M10 16h12"/></svg>',
+    cook: '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h22v6a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z"/><path d="M2 14h3M27 14h3M12 4c-1 2 1 3 0 5M17 4c-1 2 1 3 0 5M22 4c-1 2 1 3 0 5"/></svg>'
+  };
+  const SPEAK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>';
+
+  /* ---------- shared chrome ---------- */
+  function topBar(screen) {
+    const cur = lang();
+    const langBtns = LANGS.map((l) => `<button type="button" data-act="lang" data-v="${l}" aria-pressed="${cur === l}" lang="${l}">${LANG_LABEL[l]}</button>`).join('');
+    const size = screen ? '' : `<button type="button" class="icon-btn" data-act="size" aria-label="${esc(tx('textSize'))}">A<span style="font-size:1.2em">A</span></button>`;
+    return `<header class="top"><div class="brand">${MARK}<span>${esc(CONFIG.appName)}</span></div><div class="controls"><div class="seg" role="group" aria-label="Language">${langBtns}</div>${size}</div></header>`;
+  }
+  function foot() {
+    return `<footer class="foot"><button type="button" class="linkish" data-act="restart">${esc(tx('startOver'))}</button><button type="button" class="linkish" data-act="goscreen">${esc(tx('presenterLink'))}</button></footer>`;
+  }
+  function memberChips(group, meId) {
+    const ms = group.members.slice().sort((x, y) => (y.champion ? 1 : 0) - (x.champion ? 1 : 0));
+    return `<div class="members">${ms.map((m) => `<span class="chip${m.id === meId ? ' me' : ''}"><span class="av">${esc((m.name || '?').slice(0, 1).toUpperCase())}</span>${esc(m.name)}${m.id === meId ? ` <span style="font-weight:400;color:var(--muted)">(${esc(tx('you'))})</span>` : ''}${m.champion ? `<span class="champ">${esc(tx('champion'))}</span>` : ''}</span>`).join('')}</div>`;
+  }
+  function groupTitle(g) {
+    const name = t(GROUP_TYPES[g.type].name);
+    const tree = TREES[g.tree % TREES.length];
+    const suffix = g.tree >= TREES.length ? ' ' + (Math.floor(g.tree / TREES.length) + 1) : '';
+    const nb = `<span class="nb">${esc(name)}</span>`;
+    if (lang() === 'ja') return `${nb}<wbr>「${esc(tree.ja + suffix)}」`;
+    if (lang() === 'sv') return `${nb} ${esc(tree.sv + suffix)}`;
+    return `${nb} · ${esc(tree.en + suffix)}`;
+  }
+
+  /* ======================= PARTICIPANT VIEWS ======================= */
+  function viewWelcome() {
+    return `<main class="wrap"><section class="hero">
+      <svg class="mark" viewBox="0 0 52 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="var(--indigo)" stroke-width="3.2"/><circle cx="35" cy="17" r="14" fill="none" stroke="var(--kaki)" stroke-width="3.2"/></svg>
+      <h1>${esc(CONFIG.appName)}</h1>
+      <p class="tagline">${esc(tx('tagline'))}</p>
+      <p class="lead">${esc(tx('lead'))}</p>
+      <ol class="how"><li>${esc(tx('how1'))}</li><li>${esc(tx('how2'))}</li><li>${esc(tx('how3'))}</li></ol>
+      <button type="button" class="btn primary big" data-act="start">${esc(tx('start'))} <span class="sub">· ${esc(tx('minutes'))}</span></button>
+      <div class="fine"><p>${esc(tx('demoNote'))}</p><p>${esc(tx('fullNote'))}</p></div>
+    </section></main>`;
+  }
+
+  function viewName() {
+    return `<main class="wrap">
+      <div class="progress" aria-hidden="true"><div style="width:4%"></div></div>
+      <h2 class="q"><label for="nm">${esc(tx('nameQ'))}</label></h2>
+      <p class="qsub">${esc(tx('nameSub'))}</p>
+      <div class="field"><input id="nm" name="nm" maxlength="20" autocomplete="given-name" placeholder="${esc(tx('namePh'))}" value="${esc(P.name)}"></div>
+      <div class="nav"><button type="button" class="btn ghost" data-act="back">${esc(tx('back'))}</button><button type="button" class="btn primary" data-act="next">${esc(tx('next'))}</button></div>
+    </main>`;
+  }
+
+  function questionText(q) {
+    if (q.id !== 'barrier') return t(q.text);
+    const g = (P.a.goals && P.a.goals[0]) || 'move';
+    return fmt(t(q.text), { goal: t(GOAL_PHRASE[g]) });
+  }
+
+  function viewQuestion() {
+    const q = QUESTIONS[P.qi];
+    const total = QUESTIONS.length;
+    const val = P.a[q.id];
+    const isMulti = !!q.multi;
+    const sel = (v) => (isMulti ? (val || []).includes(v) : val === v);
+    const opts = q.options.map((o) => `<button type="button" class="opt${isMulti ? ' multi' : ''}" data-act="opt" data-v="${esc(String(o.v))}" aria-pressed="${sel(o.v)}"><span>${esc(t(o))}</span><span class="tick" aria-hidden="true"></span></button>`).join('');
+    const answered = isMulti ? (val && val.length > 0) : val != null;
+    const last = P.qi === total - 1;
+    return `<main class="wrap">
+      <div class="progress" aria-hidden="true"><div style="width:${Math.round(((P.qi + 1) / (total + 1)) * 100)}%"></div></div>
+      <p class="count">${esc(tx('qCount', { n: P.qi + 1, t: total }))}</p>
+      ${q.branch ? `<p class="branch">${esc(tx('branchNote'))}</p>` : ''}
+      <h2 class="q" id="qtext">${esc(questionText(q))}</h2>
+      ${q.sub ? `<p class="qsub">${esc(t(q.sub))}</p>` : ''}
+      <div class="opts" role="group" aria-labelledby="qtext">${opts}</div>
+      <div class="nav"><button type="button" class="btn ghost" data-act="back">${esc(tx('back'))}</button><button type="button" class="btn primary" data-act="next" ${answered ? '' : 'disabled'}>${esc(last ? tx('showPlan') : tx('next'))}</button></div>
+    </main>`;
+  }
+
+  function viewThinking() {
+    const areas = ['move', 'strength', 'food', 'sleep', 'social'].map((k) => `<li><span class="dot" aria-hidden="true"></span>${esc(t(AREA_LABEL[k]))}</li>`).join('');
+    return `<main class="wrap"><section class="think"><h2 class="q">${esc(tx('thinking'))}</h2><p class="qsub">${esc(tx('thinkingSub'))}</p><ul class="areas">${areas}</ul></section></main>`;
+  }
+
+  function viewPlan() {
+    const a = P.a;
+    const plan = buildPlan(a);
+    const name = P.name || t(S.guest);
+    const cards = plan.map((item, i) => {
+      const r = RECS[item.id];
+      const why = whyText(item, a);
+      const steps = r.steps.map((s, j) => `<li><span class="when">${esc(tx('step' + (j + 1)))}</span><span>${esc(t(s))}</span></li>`).join('');
+      const refs = r.refs.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(' · ');
+      const sayText = [t(r.title), why, ...r.steps.map((s) => t(s))].join('. ');
+      const id = 'card' + i;
+      const speakBtn = ('speechSynthesis' in window) ? `<button type="button" class="speak" data-act="speak" data-id="${id}" data-text="${esc(sayText)}">${SPEAK_ICON}${esc(speaking === id ? tx('stopReading') : tx('readAloud'))}</button>` : '';
+      const card = `<article class="card">
+        <div class="card-top"><span class="rank"><b>${i + 1}</b>${esc(tx('rank'))}</span>${speakBtn}</div>
+        <h2>${esc(t(r.title))}</h2>
+        <div class="why"><span class="label">${esc(tx('why'))}</span><p>${esc(why)}</p></div>
+        <div class="why"><span class="label">${esc(tx('stepsLabel'))}</span><ol class="steps">${steps}</ol></div>
+        <div class="evidence"><span class="label">${esc(tx('evidence'))}</span><p>${esc(t(r.evidence))}</p><p>${refs}</p></div>
+      </article>`;
+      if (i === 0 && a.barrier) {
+        const bq = QUESTIONS.find((q) => q.id === 'barrier');
+        const bo = bq.options.find((o) => o.v === a.barrier);
+        return card + `<aside class="hurdle"><span class="label">${esc(tx('hurdleTitle'))}: ${esc(t(bo))}</span><p>${esc(t(HURDLE_TIPS[a.barrier]))}</p></aside>`;
+      }
+      return card;
+    }).join('');
+    return `<main class="wrap">
+      <header class="plan-head"><h1>${esc(tx('planTitle', { name }))}</h1><p class="qsub">${esc(tx('planLead'))}</p></header>
+      ${cards}
+      <p class="note">${esc(tx('disclaimer'))}</p>
+      <button type="button" class="btn primary big" data-act="togroup">${esc(tx('toGroup'))}</button>
+    </main>`;
+  }
+
+  /* group page */
+  let grp = { state: 'idle', group: null, count: 0, error: false, timer: null };
+
+  function viewGroup() {
+    if (grp.state === 'closed') return `<main class="wrap"><h1 class="q">${esc(tx('yourGroup'))}</h1><p class="banner">${esc(tx('closed'))}</p></main>`;
+    if (grp.state === 'late') return `<main class="wrap"><h1 class="q">${esc(tx('yourGroup'))}</h1><p class="banner">${esc(tx('lateJoin'))}</p></main>`;
+    if (!grp.group) {
+      const live = LIVE && grp.state === 'waiting';
+      return `<main class="wrap"><section class="waiting">
+        <span class="pulse" aria-hidden="true"></span>
+        <h1 class="q">${esc(live ? tx('waitingTitle') : tx('findingTitle'))}</h1>
+        ${live ? `<p>${esc(tx('waitingText', { n: grp.count || 1 }))}</p><p class="note">${esc(tx('keepOpen'))}</p>` : ''}
+        ${grp.error ? `<p class="msg">${esc(tx('offline'))}</p>` : ''}
+      </section></main>`;
+    }
+    const g = grp.group;
+    const T = GROUP_TYPES[g.type];
+    const meId = P.pid;
+    const me = g.members.find((m) => m.id === meId);
+    const champ = g.members.find((m) => m.champion);
+    const typeName = t(T.name);
+    const slotWho = g.allShare ? t(GROUP_COMMON.slotAll) : t(GROUP_COMMON.slotMost);
+    const matched = fmt(t(g.type === 'cook' ? GROUP_COMMON.matchedMix : GROUP_COMMON.matchedSame), { type: typeName, slotWho, slot: t(SLOT_PHRASE[g.slot]) });
+    const session = T.session.map(([time, txt]) => `<li><span class="t">${esc(time)}</span><span>${esc(t(txt))}</span></li>`).join('');
+    const champText = champ && champ.id === meId ? t(GROUP_COMMON.championYou) : fmt(t(GROUP_COMMON.championText), { name: champ ? champ.name : '' });
+    const sampleNote = g.members.some((m) => m.sample) ? `<p class="note">${esc(tx('rehearsalNote'))}</p>` : '';
+    return `<main class="wrap">
+      <section class="group-hero">
+        <span class="type-badge">${ICON[g.type]}${esc(tx('yourGroup'))}</span>
+        <h1>${groupTitle(g)}</h1>
+        <p>${esc(t(T.summary))}</p>
+        <dl class="facts"><dt>${esc(tx('when'))}</dt><dd>${esc(t(T.times[g.slot]))}</dd><dt>${esc(tx('where'))}</dt><dd>${esc(t(T.where))}</dd></dl>
+      </section>
+      <section class="card"><span class="label">${esc(tx('members'))}</span>${memberChips(g, meId)}
+        <p>${esc(matched)}</p>${me && me.moved ? `<p class="note">${esc(t(GROUP_COMMON.movedNote))}</p>` : ''}${sampleNote}</section>
+      <section class="card"><span class="label">${esc(tx('firstMeeting'))}</span><ol class="timeline">${session}</ol></section>
+      <section class="card">
+        <div class="why"><span class="label">${esc(tx('firstMonth'))}</span><p>${esc(t(T.month))}</p></div>
+        <div class="why"><span class="label">${esc(tx('bring'))}</span><p>${esc(t(T.bring))}</p></div>
+        ${T.safety ? `<div class="why"><span class="label">${esc(tx('safety'))}</span><p>${esc(t(T.safety))}</p></div>` : ''}
+      </section>
+      <section class="card">
+        <div class="why"><span class="label">${esc(tx('championTitle'))}</span><p>${esc(champText)}</p></div>
+        <div class="why"><span class="label">${esc(tx('agreements'))}</span><ul class="plain">${GROUP_COMMON.agreements.map((x) => `<li>${esc(t(x))}</li>`).join('')}</ul></div>
+        <div class="why"><span class="label">${esc(tx('afterEach'))}</span><p>${esc(t(GROUP_COMMON.after))}</p></div>
+      </section>
+      <p class="banner">${esc(tx('demoGroupNote'))}</p>
+    </main>`;
+  }
+
+  async function enterGroup() {
+    clearTimeout(grp.timer);
+    grp = { state: 'finding', group: null, count: 0, error: false, timer: null };
+    render();
+    if (!LIVE) {
+      await sleep(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1300);
+      const me = { id: 'me', name: P.name || t(S.guest), lang: P.lang, profile: profileOf(P.a) };
+      P.pid = 'me';
+      const slot = me.profile.slots[0];
+      const people = [me];
+      for (let i = 0; i < 4; i++) people.push(samplePerson(i * 3 + 1, { type: me.profile.type, slot, noLead: me.profile.style === 'lead' }));
+      for (let i = 0; i < 9; i++) people.push(samplePerson(40 + i));
+      const groups = formGroups(people);
+      grp.group = groups.find((g) => g.members.some((m) => m.id === 'me'));
+      grp.state = 'done';
+      saveP(); render();
+      return;
+    }
+    grp.state = 'waiting';
+    render();
+    pollGroup();
+  }
+
+  let joining = null;
+  function ensureJoined() {
+    if (!LIVE || P.pid) return Promise.resolve();
+    if (joining) return joining;
+    joining = (async () => {
+      try {
+        if (!P.session) P.session = hashSession() || await rpc('demo_latest');
+        if (!P.session) { P.joinError = 'closed'; return; }
+        P.pid = await rpc('demo_join', { p_session: P.session, p_name: P.name || t(S.guest), p_lang: P.lang, p_profile: profileOf(P.a) });
+        P.joinError = null;
+      } catch (e) {
+        P.joinError = /session_closed|session_full/.test(e.message) ? 'closed' : 'network';
+      } finally { saveP(); joining = null; }
+    })();
+    return joining;
+  }
+
+  async function pollGroup() {
+    if (P.step !== 'group' || !LIVE) return;
+    await ensureJoined();
+    if (P.joinError === 'closed') { grp.state = 'closed'; render(); return; }
+    if (P.joinError === 'network') { grp.error = true; render(); grp.timer = setTimeout(pollGroup, 4000); return; }
+    try {
+      const st = await rpc('demo_status', { p_session: P.session });
+      grp.error = false;
+      grp.count = st ? st.count : 0;
+      if (st && st.status === 'grouped' && st.groups) {
+        const g = st.groups.find((x) => x.members.some((m) => m.id === P.pid));
+        if (g) { grp.group = g; grp.state = 'done'; render(); return; }
+        grp.state = 'late'; render(); return;
+      }
+    } catch (e) { grp.error = true; }
+    render();
+    grp.timer = setTimeout(pollGroup, 3500 + Math.random() * 1500);
+  }
+
+  /* ======================= PRESENTER SCREEN ======================= */
+  let scrTimer = null;
+  let lastPeopleJson = '';
+
+  function qrSvg(text) {
+    try {
+      const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+      const n = qr.getModuleCount(), m = 2; let d = '';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+      return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" role="img" aria-label="QR code" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#111"/></svg>`;
+    } catch (e) { return ''; }
+  }
+  function joinUrl() {
+    const base = CONFIG.publicUrl || (location.origin + location.pathname);
+    return SCR.session ? base + '#join-' + SCR.session : base;
+  }
+  function bars(title, keys, labelOf, counts, alt) {
+    const max = Math.max(1, ...keys.map((k) => counts[k] || 0));
+    return `<div class="bars"><span class="label">${esc(title)}</span>${keys.map((k) => `<div class="barrow"><span>${esc(labelOf(k))}</span><span class="track"><span class="fill${alt ? ' alt' : ''}" style="display:block;width:${Math.round(((counts[k] || 0) / max) * 100)}%"></span></span><span class="n">${counts[k] || 0}</span></div>`).join('')}</div>`;
+  }
+
+  function viewScreen() {
+    const people = SCR.people || [];
+    const modeBadge = `<span class="mode${LIVE ? ' live' : ''}"><i aria-hidden="true"></i>${esc(LIVE ? tx('live') : tx('rehearsal'))}${SCR.session ? ` · ${esc(tx('session'))} ${esc(SCR.session)}` : ''}</span>`;
+    const head = `<div class="board-head"><div><h1>${esc(CONFIG.appName)}</h1><p class="tagline">${esc(tx('tagline'))}</p></div>${modeBadge}</div>`;
+    if (LIVE && !SCR.unlocked) {
+      return `<main class="board">${head}<div class="panel"><form class="pin" data-form="pin"><label for="pin">${esc(tx('pinLabel'))}</label><input id="pin" type="password" autocomplete="off"><button class="btn primary small" type="submit">${esc(tx('unlock'))}</button></form>${SCR.msg ? `<p class="msg">${esc(SCR.msg)}</p>` : ''}</div></main>`;
+    }
+    const toolbar = `<div class="toolbar">
+      ${SCR.groups ? `<button type="button" class="btn ghost small" data-act="s-unform">${esc(tx('backToJoin'))}</button>` : `<button type="button" class="btn primary small" data-act="s-form" ${people.length < MIN ? 'disabled' : ''}>${esc(tx('formGroups'))}</button>`}
+      <button type="button" class="btn ghost small" data-act="s-sample">${esc(tx('addSample'))}</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost small" data-act="s-new">${esc(tx('newSession'))}</button>
+      <button type="button" class="btn ghost small" data-act="s-wipe">${esc(SCR.wipeArm ? tx('wipeConfirm') : tx('wipe'))}</button>
+      <button type="button" class="linkish" data-act="goparticipant">${esc(tx('participantLink'))}</button>
+    </div>`;
+    const msg = SCR.msg ? `<p class="msg">${esc(SCR.msg)}</p>` : '';
+    if (SCR.groups) {
+      const cards = SCR.groups.map((g) => `<article class="gcard"><header><span style="color:var(--indigo)">${ICON[g.type]}</span><div><h3>${groupTitle(g)}</h3><p class="when">${esc(t(GROUP_TYPES[g.type].times[g.slot]))}</p></div></header>${memberChips(g, null)}</article>`).join('');
+      return `<main class="board">${head}<p class="summary">${esc(tx('groupsSummary', { n: people.length, g: SCR.groups.length }))}</p><p class="note">${esc(tx('groupsNote'))}</p><div class="groups-grid">${cards}</div>${toolbar}${msg}</main>`;
+    }
+    const goalCounts = {}, prefCounts = {};
+    people.forEach((p) => { (p.profile.goals || []).forEach((g) => { goalCounts[g] = (goalCounts[g] || 0) + 1; }); prefCounts[p.profile.pref] = (prefCounts[p.profile.pref] || 0) + 1; });
+    const goalQ = QUESTIONS[0], prefQ = QUESTIONS.find((q) => q.id === 'pref');
+    const optLabel = (q) => (k) => t(q.options.find((o) => o.v === k));
+    const names = people.slice(-40).reverse().map((p) => `<span class="chip">${esc(p.name)}${p.sample ? ` <span style="font-weight:400;color:var(--muted);font-size:.8em">${esc(tx('sampleTag'))}</span>` : ''}</span>`).join('');
+    const url = joinUrl();
+    return `<main class="board">${head}
+      <div class="board-grid">
+        <section class="qr-card">${qrSvg(url)}<p class="scan">${esc(tx('scanToTry'))}</p><p class="url">${esc(url.replace(/^https?:\/\//, ''))}</p></section>
+        <section class="panel">
+          <div class="big-count"><b>${people.length}</b><span>${esc(people.length ? tx('joinedLabel') : tx('noneYet'))}</span></div>
+          ${names ? `<div class="namecloud">${names}</div>` : ''}
+          <div class="two">${bars(tx('goalsTitle'), goalQ.options.map((o) => o.v), optLabel(goalQ), goalCounts, false)}${bars(tx('prefTitle'), prefQ.options.map((o) => o.v), optLabel(prefQ), prefCounts, true)}</div>
+          ${LIVE ? '' : `<p class="note">${esc(tx('rehearsalScreen'))}</p>`}
+          ${people.length < MIN ? `<p class="note">${esc(tx('needMore'))}</p>` : ''}
+        </section>
+      </div>${toolbar}${msg}</main>`;
+  }
+
+  async function screenRefresh() {
+    clearTimeout(scrTimer);
+    if (!isScreen() || !LIVE || !SCR.unlocked || !SCR.session) return;
+    try {
+      const list = await rpc('demo_presenter_list', { p_session: SCR.session, p_pin: SCR.pin });
+      const j = JSON.stringify(list || []);
+      if (j !== lastPeopleJson) { lastPeopleJson = j; SCR.people = list || []; render(); }
+      if (SCR.msg === tx('serverError')) { SCR.msg = ''; render(); }
+    } catch (e) {
+      if (/bad_pin/.test(e.message)) { SCR.unlocked = false; SCR.pin = ''; store.del('sessionStorage', 'demo.pin'); SCR.msg = tx('badPin'); render(); return; }
+      SCR.msg = tx('serverError'); render();
+    }
+    scrTimer = setTimeout(screenRefresh, 2500);
+  }
+
+  async function screenStart() {
+    if (!LIVE) {
+      if (!SCR.people || !SCR.people.length) { SCR.people = []; for (let i = 0; i < 12; i++) SCR.people.push(samplePerson(i)); }
+      if (!SCR.session) SCR.session = code4();
+      saveSCR(); render(); return;
+    }
+    if (!SCR.unlocked) { render(); return; }
+    try {
+      if (!SCR.session) { SCR.session = code4(); saveSCR(); }
+      await rpc('demo_presenter_open', { p_session: SCR.session, p_pin: SCR.pin });
+      const st = await rpc('demo_status', { p_session: SCR.session });
+      SCR.groups = st && st.status === 'grouped' ? st.groups : null;
+      SCR.msg = '';
+    } catch (e) {
+      if (/bad_pin/.test(e.message)) { SCR.unlocked = false; SCR.pin = ''; store.del('sessionStorage', 'demo.pin'); SCR.msg = tx('badPin'); }
+      else SCR.msg = tx('serverError');
+    }
+    render(); screenRefresh();
+  }
+
+  async function screenAction(act) {
+    SCR.msg = '';
+    if (act !== 's-wipe') SCR.wipeArm = false;
+    try {
+      if (act === 's-sample') {
+        const startIx = (SCR.people || []).filter((p) => p.sample).length;
+        const add = []; for (let i = 0; i < 12; i++) add.push(samplePerson(startIx + i));
+        if (LIVE) { for (const p of add) await rpc('demo_join', { p_session: SCR.session, p_name: p.name, p_lang: 'en', p_profile: Object.assign({}, p.profile, { sample: true }) }); await screenRefresh(); }
+        else { SCR.people = (SCR.people || []).concat(add); }
+      } else if (act === 's-form') {
+        const groups = formGroups(SCR.people || []);
+        if (LIVE) await rpc('demo_presenter_set_groups', { p_session: SCR.session, p_pin: SCR.pin, p_groups: groups });
+        SCR.groups = groups;
+      } else if (act === 's-unform') {
+        if (LIVE) await rpc('demo_presenter_set_groups', { p_session: SCR.session, p_pin: SCR.pin, p_groups: null });
+        SCR.groups = null;
+      } else if (act === 's-new') {
+        SCR.session = code4(); SCR.groups = null; SCR.people = []; lastPeopleJson = '';
+        if (LIVE) { await rpc('demo_presenter_open', { p_session: SCR.session, p_pin: SCR.pin }); screenRefresh(); }
+      } else if (act === 's-wipe') {
+        if (!SCR.wipeArm) { SCR.wipeArm = true; render(); setTimeout(() => { SCR.wipeArm = false; render(); }, 5000); return; }
+        SCR.wipeArm = false;
+        if (LIVE) await rpc('demo_presenter_wipe', { p_pin: SCR.pin });
+        SCR.people = []; SCR.groups = null; SCR.session = code4(); lastPeopleJson = '';
+        if (LIVE) { await rpc('demo_presenter_open', { p_session: SCR.session, p_pin: SCR.pin }); screenRefresh(); }
+      }
+    } catch (e) { SCR.msg = /bad_pin/.test(e.message) ? tx('badPin') : tx('serverError'); }
+    // Sample people in live mode come back from the server with a `sample` flag in their profile.
+    (SCR.people || []).forEach((p) => { if (p.profile && p.profile.sample) p.sample = true; });
+    saveSCR(); render();
+  }
+
+  /* ======================= RENDER + EVENTS ======================= */
+  function render() {
+    document.documentElement.lang = lang();
+    document.documentElement.setAttribute('data-size', String(P.size || 0));
+    if (isScreen()) {
+      document.documentElement.setAttribute('data-size', '0');
+      (SCR.people || []).forEach((p) => { if (p.profile && p.profile.sample) p.sample = true; });
+      $app.innerHTML = topBar(true) + viewScreen();
+      document.body.classList.add('is-screen');
+      return;
+    }
+    document.body.classList.remove('is-screen');
+    let body = '';
+    if (P.step === 'welcome') body = viewWelcome();
+    else if (P.step === 'name') body = viewName();
+    else if (P.step === 'q') body = viewQuestion();
+    else if (P.step === 'thinking') body = viewThinking();
+    else if (P.step === 'plan') body = viewPlan();
+    else if (P.step === 'group') body = viewGroup();
+    $app.innerHTML = topBar(false) + body + (P.step === 'welcome' ? `<footer class="foot"><span></span><button type="button" class="linkish" data-act="goscreen">${esc(tx('presenterLink'))}</button></footer>` : foot());
+  }
+
+  function go(step, opts) {
+    P.step = step; saveP(); render();
+    if (!opts || !opts.keepScroll) window.scrollTo({ top: 0, behavior: 'auto' });
+    const h = $app.querySelector('h1, h2'); if (h && step !== 'welcome') { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+
+  async function finishQuestions() {
+    go('thinking');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (LIVE) ensureJoined();
+    await sleep(reduce ? 300 : 1700);
+    if (P.step === 'thinking') go('plan');
+  }
+
+  $app.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-act]');
+    if (!b || b.disabled) return;
+    const act = b.getAttribute('data-act');
+    if (act === 'lang') {
+      if (isScreen()) { SCR.lang = b.getAttribute('data-v'); saveSCR(); } else { P.lang = b.getAttribute('data-v'); saveP(); }
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+      speaking = null; render(); return;
+    }
+    if (act === 'size') { P.size = ((P.size || 0) + 1) % 3; saveP(); render(); return; }
+    if (act === 'goscreen') { location.hash = 'screen'; return; }
+    if (act === 'goparticipant') { location.hash = SCR.session && LIVE ? 'join-' + SCR.session : ''; return; }
+    if (act === 'restart') {
+      clearTimeout(grp.timer); grp = { state: 'idle', group: null, count: 0, error: false, timer: null };
+      const keepLang = P.lang, keepSize = P.size; P = fresh(); P.lang = keepLang; P.size = keepSize; saveP(); go('welcome'); return;
+    }
+    if (act.startsWith('s-')) { screenAction(act); return; }
+    if (act === 'start') { go('name'); setTimeout(() => { const i = document.getElementById('nm'); if (i) i.focus(); }, 30); return; }
+    if (act === 'back') {
+      if (P.step === 'name') go('welcome');
+      else if (P.step === 'q') { if (P.qi === 0) go('name'); else { P.qi--; go('q'); } }
+      return;
+    }
+    if (act === 'next') {
+      if (P.step === 'name') { const i = document.getElementById('nm'); P.name = (i && i.value.trim().slice(0, 20)) || ''; P.qi = 0; go('q'); return; }
+      if (P.step === 'q') { if (P.qi < QUESTIONS.length - 1) { P.qi++; go('q'); } else finishQuestions(); }
+      return;
+    }
+    if (act === 'opt') {
+      const q = QUESTIONS[P.qi];
+      const raw = b.getAttribute('data-v');
+      const v = typeof q.options[0].v === 'number' ? Number(raw) : raw;
+      if (q.multi) {
+        const cur = (P.a[q.id] || []).slice();
+        const ix = cur.indexOf(v);
+        if (ix >= 0) cur.splice(ix, 1); else { cur.push(v); if (cur.length > q.multi) cur.shift(); }
+        P.a[q.id] = cur; saveP(); render();
+      } else {
+        P.a[q.id] = v; saveP(); render();
+        const qi = P.qi;
+        setTimeout(() => { if (P.step === 'q' && P.qi === qi) { if (qi < QUESTIONS.length - 1) { P.qi++; go('q'); } else finishQuestions(); } }, 320);
+      }
+      return;
+    }
+    if (act === 'speak') { speak(b.getAttribute('data-text'), b.getAttribute('data-id')); return; }
+    if (act === 'togroup') { go('group'); enterGroup(); return; }
+  });
+
+  $app.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && ev.target && ev.target.id === 'nm') { ev.preventDefault(); const n = $app.querySelector('[data-act="next"]'); if (n) n.click(); }
+  });
+  $app.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (ev.target.getAttribute('data-form') === 'pin') {
+      const v = (document.getElementById('pin') || {}).value || '';
+      SCR.pin = v; SCR.unlocked = !!v; SCR.msg = '';
+      store.set('sessionStorage', 'demo.pin', v);
+      screenStart();
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    clearTimeout(scrTimer);
+    if (isScreen()) { screenStart(); return; }
+    const hs = hashSession();
+    if (hs && hs !== P.session) { P.session = hs; P.pid = null; saveP(); }
+    render();
+    if (P.step === 'group') enterGroup();
+  });
+
+  /* boot */
+  (function boot() {
+    const hs = hashSession();
+    if (hs && hs !== P.session) { P.session = hs; P.pid = null; if (P.step === 'group') P.step = 'plan'; saveP(); }
+    if (P.step === 'thinking') P.step = 'plan';
+    if (isScreen()) { render(); screenStart(); return; }
+    render();
+    if (P.step === 'group') enterGroup();
+  })();
+})();
+
+</script>
+</body>
+</html>

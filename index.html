@@ -274,20 +274,20 @@ const CONFIG = {
    Japanese and Swedish texts should be checked by native speakers.
    ===================================================================== */
 const S = {
-  tagline: { en: 'Healthy habits, better together', ja: '健康習慣を、仲間と一緒に', sv: 'Hälsosamma vanor, bättre tillsammans' },
+  tagline: { en: 'Healthy habits, better together', ja: '仲間と一緒に、健康に', sv: 'Hälsosamma vanor, bättre tillsammans' },
   lead: {
     en: 'Find the few changes that matter most for you, and people to make them with.',
-    ja: 'あなたにとって本当に大切な生活習慣の改善をいくつか見つけ、一緒に取り組む仲間とつながります。',
+    ja: '今のあなたに必要な健康習慣の改善点を見つけて、一緒に取り組む仲間とつながりましょう。',
     sv: 'Hitta de få förändringar som betyder mest för dig, och människor att göra dem tillsammans med.'
   },
   how1: { en: '10 easy questions', ja: 'かんたんな10の質問', sv: '10 enkla frågor' },
-  how2: { en: 'A plan with your top 3 changes', ja: '優先したい3つの改善をまとめたプラン', sv: 'En plan med dina 3 viktigaste förändringar' },
-  how3: { en: 'A group to make them with', ja: '一緒に取り組むグループ', sv: 'En grupp att göra dem med' },
+  how2: { en: 'A plan with your top 3 changes', ja: '3つの改善点を提案', sv: 'En plan med dina 3 viktigaste förändringar' },
+  how3: { en: 'A group to make them with', ja: '一緒に取り組むグループに参加', sv: 'En grupp att göra dem med' },
   start: { en: 'Start', ja: 'はじめる', sv: 'Starta' },
   minutes: { en: 'about 2 minutes', ja: '約2分', sv: 'cirka 2 minuter' },
   demoNote: {
     en: 'This demo asks no health or personal questions. Only your first name and answers are stored, and they are deleted after the event.',
-    ja: 'このデモでは、健康や個人的なことは質問しません。保存するのは呼び名と回答だけで、イベント終了後に削除します。',
+    ja: '健康や個人情報に関わることは質問しません。お名前と質問への回答だけを記録し、イベント終了後にすべて削除します。',
     sv: 'Den här demon ställer inga frågor om hälsa eller privatliv. Bara ditt förnamn och dina svar sparas, och de raderas efter evenemanget.'
   },
   fullNote: {
@@ -295,14 +295,14 @@ const S = {
     ja: '本番のサービスでは、同意をいただいたうえで、健康状態、服薬、気分、生活上の出来事についても伺います。',
     sv: 'Den riktiga tjänsten frågar också, med ditt samtycke, om hälsa, mediciner, mående och livshändelser.'
   },
-  futureLabel: { en: 'In the full version', ja: '本番のサービスでは', sv: 'I den riktiga tjänsten' },
+  futureLabel: { en: 'In the full version', ja: '実際のサービスでは', sv: 'I den riktiga tjänsten' },
   presenterLink: { en: 'Presenter screen', ja: '発表者用画面', sv: 'Presentatörsskärm' },
   participantLink: { en: 'Participant view', ja: '参加者画面', sv: 'Deltagarvy' },
   textSize: { en: 'Text size', ja: '文字サイズ', sv: 'Textstorlek' },
-  nameQ: { en: 'What should your group call you?', ja: 'グループでの呼び名を教えてください', sv: 'Vad ska din grupp kalla dig?' },
+  nameQ: { en: 'What should your group call you?', ja: 'グループで使うお名前を入力してください', sv: 'Vad ska din grupp kalla dig?' },
   nameSub: {
     en: 'First name or nickname. It is shown to your group and on the screen.',
-    ja: '下の名前かニックネーム。グループのメンバーと会場のスクリーンに表示されます。',
+    ja: '本名でなくても構いません。グループの皆さんの画面に、この名前が表示されます。',
     sv: 'Förnamn eller smeknamn. Det visas för din grupp och på skärmen.'
   },
   namePh: { en: 'First name', ja: '呼び名', sv: 'Förnamn' },
@@ -421,62 +421,62 @@ const S = {
 const FUTURE = {
   welcome: {
     en: 'An app and a website, offered free to older residents by municipalities and regions. Staff at health centres, libraries and care homes can help people sign up.',
-    ja: 'アプリとウェブサイトの両方で利用でき、自治体が高齢の住民に無料で提供します。保健センターや図書館、介護施設のスタッフが登録を手伝うこともできます。',
+    ja: 'アプリとウェブサイトの両方でご利用いただけます。自治体が、高齢の住民の方に無料で提供します。保健福祉センターなどの行政職員が登録をお手伝いすることもできます。',
     sv: 'En app och en webbplats som kommuner och regioner erbjuder äldre invånare gratis. Personal på vårdcentraler, bibliotek och äldreboenden kan hjälpa till med registreringen.'
   },
   name: {
     en: 'Everyone verifies their identity with BankID in Sweden or the My Number Card in Japan when they sign up. This keeps scammers out of groups that meet in real life.',
-    ja: '登録時に、スウェーデンではBankID、日本ではマイナンバーカードで本人確認を行います。実際に会うグループに、詐欺などを目的とする人が入り込むのを防ぎます。',
+    ja: 'ご登録の際は、スウェーデンならBankID、日本ならマイナンバーカードで本人確認を行い、詐欺などを目的とする人が参加できないようにします。',
     sv: 'Alla legitimerar sig med BankID i Sverige eller My Number-kortet i Japan när de registrerar sig. Det håller bedragare borta från grupper som träffas på riktigt.'
   },
   goals: {
     en: 'With separate consent for each type of data, people can import health records such as blood test results, so the advice reflects their actual health.',
-    ja: 'データの種類ごとに個別の同意を得たうえで、血液検査の結果などの医療データを取り込み、実際の健康状態に合わせたアドバイスを行えます。',
+    ja: '血液検査の結果などの健康データを取り込むことで、実際の健康状態に合ったアドバイスが受けられます。データの種類ごとに、個別に同意を確認します。',
     sv: 'Med separat samtycke för varje typ av data kan man hämta in hälsodata, till exempel svar på blodprover, så att råden utgår från ens faktiska hälsa.'
   },
   act: {
     en: 'People can connect a phone or smartwatch, so steps and activity are measured directly instead of estimated.',
-    ja: 'スマートフォンやスマートウォッチを連携すると、歩数や活動量を自己申告ではなく直接測定できます。',
+    ja: 'スマートフォンやスマートウォッチと連携すると、歩数などの運動量を直接測定し、アドバイスに活用できます。',
     sv: 'Man kan koppla en mobil eller smartklocka, så att steg och aktivitet mäts direkt i stället för att uppskattas.'
   },
   str: {
     en: 'The assessment also asks about mobility, pain and falls, so exercise programmes start at the right level and avoid anything unsafe for the person.',
-    ja: '評価では、移動能力、痛み、転倒歴についても伺い、その人にとって安全で適切なレベルから運動プログラムを始めます。',
+    ja: '体の動き、痛み、転倒歴についても伺い、安全で無理のないレベルから運動を始められるようにします。',
     sv: 'Bedömningen frågar också om rörlighet, smärta och fall, så att träningsprogrammen börjar på rätt nivå och undviker sådant som är osäkert för personen.'
   },
   veg: {
     en: 'Advice and recipes follow each country’s food culture: eating less salt is a key target in Japan, less processed meat and saturated fat in Sweden.',
-    ja: 'アドバイスやレシピは各国の食文化に合わせます。日本では減塩、スウェーデンでは加工肉や飽和脂肪の削減が主な目標です。',
+    ja: 'アドバイスやレシピは各国の食文化に合わせます。例えば、日本では減塩、スウェーデンでは加工肉や飽和脂肪の削減が主な目標になります。',
     sv: 'Råd och recept följer varje lands matkultur: i Japan är mindre salt ett viktigt mål, i Sverige mindre charkuterier och mättat fett.'
   },
   sleep: {
     en: 'Mood, sleep and recent life events are part of the assessment. If answers or habit data change in a worrying way, the platform suggests contacting a doctor or nurse.',
-    ja: '気分、睡眠、最近の生活上の出来事も評価に含まれます。回答や生活習慣のデータに気になる変化があれば、医師や看護師への相談を勧めます。',
+    ja: '気分や睡眠、最近の出来事についても伺います。回答や生活習慣のデータに気になる変化があれば、医師や看護師への相談をおすすめします。',
     sv: 'Mående, sömn och nyliga livshändelser ingår i bedömningen. Om svar eller vanedata förändras på ett oroande sätt föreslår tjänsten kontakt med läkare eller sjuksköterska.'
   },
   social: {
     en: 'Loneliness is tracked with validated measures such as the three-item UCLA Loneliness Scale, at the start and in monthly follow-ups.',
-    ja: '孤独感は、3項目のUCLA孤独感尺度などの検証済みの指標を用いて、開始時と毎月のフォローアップで把握します。',
+    ja: '3項目版UCLA孤独感尺度のような心理尺度を用いて、開始時とその後毎月、孤独感の変化を確認します。',
     sv: 'Ensamhet följs upp med validerade mått, som UCLA:s ensamhetsskala med tre frågor, vid start och vid de månatliga uppföljningarna.'
   },
   barrier: {
     en: 'Branching questions find out why a change is hard, such as pain, transport, grief or low motivation, so the plan targets the real barrier (the COM-B model of behaviour change).',
-    ja: '分岐する質問で、変化が難しい理由（痛み、移動手段、死別の悲しみ、意欲の低下など）を探り、本当の壁に合わせてプランを調整します（行動変容のCOM-Bモデル）。',
+    ja: '回答に応じて質問を変えながら、習慣を変えるのが難しい理由（体の痛みや移動手段、大切な人との別れ、気力の低下など）を探り、それぞれの事情に合わせてプランを作成します（行動変容のCOM-Bモデルに基づいています）。',
     sv: 'Förgrenade frågor tar reda på varför en förändring är svår, till exempel smärta, transport, sorg eller låg motivation, så att planen riktas mot det verkliga hindret (COM-B-modellen för beteendeförändring).'
   },
   pref: {
     en: 'Groups meet at places that already exist, such as community salons (kayoi-no-ba) in Japan and träffpunkter or pensioners’ study circles in Sweden.',
-    ja: 'グループは、日本の通いの場や、スウェーデンの高齢者の集いの場（トレッフプンクト）、年金生活者団体の学習サークルなど、すでにある場所で集まります。',
+    ja: '日本の公民館やスウェーデンの高齢者向け交流施設（トレッフプンクト）などに集まり、グループで活動します。',
     sv: 'Grupperna träffas på platser som redan finns, som träffpunkter och pensionärsföreningarnas studiecirklar i Sverige eller kayoi-no-ba-salonger i Japan.'
   },
   slots: {
     en: 'Matching also uses roughly where people live, so groups meet close to home. Where too few people live nearby, groups can meet by video call.',
-    ja: 'マッチングでは住んでいるおおよその地域も考慮し、自宅の近くで集まれるようにします。近くに参加者が少ない地域では、ビデオ通話で集まることもできます。',
+    ja: 'グループ分けではお住まいの地域も考慮し、ご自宅の近くで集まれるようにします。近くに参加者が少ない場合は、ビデオ通話で顔を見ながら参加することもできます。',
     sv: 'Matchningen tar också hänsyn till ungefär var man bor, så att grupperna träffas nära hemmet. Där för få bor nära varandra kan grupperna träffas via videosamtal.'
   },
   style: {
     en: 'The questionnaire is longer and branching. It also covers physical health, smoking and alcohol, mood and recent life events, and goes deeper only where needed.',
-    ja: '質問票はより長く、回答に応じて分岐します。身体の健康、喫煙と飲酒、気分、最近の生活上の出来事についても伺い、必要な部分だけを詳しく掘り下げます。',
+    ja: '質問はもう少し増え、回答に応じて内容が変わります。体の健康や喫煙・飲酒、気分、最近の出来事についても伺い、必要な部分だけを詳しくお聞きします。',
     sv: 'Frågeformuläret är längre och förgrenat. Det tar också upp fysisk hälsa, rökning och alkohol, mående och nyliga livshändelser, och går bara på djupet där det behövs.'
   },
   thinking: {
@@ -513,7 +513,7 @@ const GOAL_PHRASE = {
   move: { en: 'moving more', ja: 'もっと体を動かす', sv: 'röra dig mer' },
   strength: { en: 'building strength and balance', ja: '筋力とバランスをつける', sv: 'träna styrka och balans' },
   food: { en: 'eating better', ja: '食生活を整える', sv: 'äta bättre' },
-  sleep: { en: 'sleeping better', ja: 'よく眠る', sv: 'sova bättre' },
+  sleep: { en: 'sleeping better', ja: 'ぐっすり眠れるようにする', sv: 'sova bättre' },
   social: { en: 'meeting more people', ja: '人とのつながりを増やす', sv: 'träffa fler människor' }
 };
 
@@ -525,12 +525,12 @@ const QUESTIONS = [
       { v: 'move', en: 'Move more', ja: 'もっと体を動かす', sv: 'Röra mig mer' },
       { v: 'strength', en: 'A stronger body and better balance', ja: '筋力とバランスをつける', sv: 'Starkare kropp och bättre balans' },
       { v: 'food', en: 'Eat better', ja: '食生活を整える', sv: 'Äta bättre' },
-      { v: 'sleep', en: 'Sleep better', ja: 'よく眠る', sv: 'Sova bättre' },
+      { v: 'sleep', en: 'Sleep better', ja: 'ぐっすり眠れるようにする', sv: 'Sova bättre' },
       { v: 'social', en: 'Meet more people', ja: '人とのつながりを増やす', sv: 'Träffa fler människor' }
     ] },
   { id: 'act',
     text: { en: 'On how many days a week are you active for 30 minutes or more?', ja: '30分以上体を動かす日は、週に何日ありますか？', sv: 'Hur många dagar i veckan är du aktiv i minst 30 minuter?' },
-    sub: { en: 'Walking, cycling, gardening, sport: anything that makes you a little out of breath.', ja: '散歩、自転車、庭仕事、スポーツなど、少し息がはずむ程度の活動です。', sv: 'Promenader, cykling, trädgårdsarbete, idrott: allt som gör dig lite andfådd.' },
+    sub: { en: 'Walking, cycling, gardening, sport: anything that makes you a little out of breath.', ja: '少し息が切れる程度の運動が対象です。散歩、自転車、庭仕事、スポーツなどが当てはまります。', sv: 'Promenader, cykling, trädgårdsarbete, idrott: allt som gör dig lite andfådd.' },
     options: [
       { v: 0, en: 'Less than one day', ja: '1日未満', sv: 'Färre än en dag' },
       { v: 1, en: '1–2 days', ja: '1〜2日', sv: '1–2 dagar' },
@@ -539,7 +539,7 @@ const QUESTIONS = [
     ] },
   { id: 'str',
     text: { en: 'Do you do anything that builds strength or balance?', ja: '筋力やバランスをきたえる運動をしていますか？', sv: 'Gör du något som bygger styrka eller balans?' },
-    sub: { en: 'For example the gym, yoga, carrying heavy things or balance exercises.', ja: 'ジム、ヨガ、重い物を運ぶ、バランス運動など。', sv: 'Till exempel gym, yoga, att bära tungt eller balansövningar.' },
+    sub: { en: 'For example the gym, yoga, carrying heavy things or balance exercises.', ja: 'ジムでのトレーニングやヨガ、重い物を運ぶ作業、バランスをとる運動など。', sv: 'Till exempel gym, yoga, att bära tungt eller balansövningar.' },
     options: [
       { v: 0, en: 'No, not really', ja: 'ほとんどしない', sv: 'Nej, inte direkt' },
       { v: 1, en: 'Sometimes', ja: 'ときどき', sv: 'Ibland' },
@@ -559,7 +559,7 @@ const QUESTIONS = [
     options: [
       { v: 0, en: 'Rested', ja: 'よく休めている', sv: 'Utvilad' },
       { v: 1, en: 'It varies', ja: '日による', sv: 'Det varierar' },
-      { v: 2, en: 'Tired on most days', ja: 'たいてい疲れている', sv: 'Trött de flesta dagar' }
+      { v: 2, en: 'Tired on most days', ja: '疲れている日が多い', sv: 'Trött de flesta dagar' }
     ] },
   { id: 'social',
     text: { en: 'How often do you do something with other people, outside work?', ja: '仕事以外で、人と一緒に何かをすることはどのくらいありますか？', sv: 'Hur ofta gör du något tillsammans med andra, utanför jobbet?' },
@@ -602,11 +602,11 @@ const QUESTIONS = [
       { v: 'we', en: 'Weekends', ja: '週末', sv: 'Helger' }
     ] },
   { id: 'style',
-    text: { en: 'In a group, what would you like most?', ja: 'グループでは、どんな関わり方がいいですか？', sv: 'Vad vill du helst i en grupp?' },
+    text: { en: 'In a group, what would you like most?', ja: 'グループでは、どのような関わり方を希望しますか？', sv: 'Vad vill du helst i en grupp?' },
     options: [
-      { v: 'same', en: 'To go at the same pace as the others', ja: '自分と同じペースの人と一緒に', sv: 'Att gå i samma takt som de andra' },
+      { v: 'same', en: 'To go at the same pace as the others', ja: '同じペースの人と無理なく進めたい', sv: 'Att gå i samma takt som de andra' },
       { v: 'mix', en: 'To learn from people with other skills', ja: '得意分野の違う人から学びたい', sv: 'Att lära mig av folk som kan andra saker' },
-      { v: 'lead', en: 'To help others or lead the group', ja: '人を手伝ったり、まとめ役をしたい', sv: 'Att hjälpa andra eller leda gruppen' }
+      { v: 'lead', en: 'To help others or lead the group', ja: '他の人を手伝ったり、まとめ役をしたりしたい', sv: 'Att hjälpa andra eller leda gruppen' }
     ] }
 ];
 
@@ -675,7 +675,7 @@ const RECS = {
       2: { en: 'You wake up tired on most days. A fixed rhythm, daylight and daytime activity are the first things to try.', ja: 'たいてい疲れて目覚めています。決まったリズム、日光、日中の活動が、まず試すべきことです。', sv: 'Du vaknar trött de flesta dagar. En fast rytm, dagsljus och aktivitet under dagen är det första att prova.' },
       1: { en: 'Your sleep varies. A steadier rhythm often evens it out.', ja: '睡眠に日によってむらがあります。リズムを一定にすると安定しやすくなります。', sv: 'Din sömn varierar. En jämnare rytm brukar jämna ut den.' }
     },
-    goal: { en: 'You also chose sleeping better as a goal.', ja: '目標にも「よく眠る」を選んでいます。', sv: 'Du valde också att sova bättre som mål.' },
+    goal: { en: 'You also chose sleeping better as a goal.', ja: '目標にも「ぐっすり眠れるようにする」を選んでいます。', sv: 'Du valde också att sova bättre som mål.' },
     fallback: { en: 'You usually wake up rested. Protect it with a regular rhythm.', ja: 'たいていよく休めています。規則正しいリズムで、それを守りましょう。', sv: 'Du vaknar oftast utvilad. Skydda det med en regelbunden rytm.' },
     steps: [
       { en: 'Get up at the same time every day, and spend 20 minutes outdoors in the morning.', ja: '毎日同じ時刻に起き、朝20分ほど屋外で過ごす。', sv: 'Gå upp samma tid varje dag och var ute 20 minuter på morgonen.' },
@@ -802,7 +802,7 @@ const GROUP_TYPES = {
 
 const GROUP_COMMON = {
   championText: { en: '{name} is your peer champion: someone who has done this before and wants to help. They keep time, welcome new members and are your contact. They are not a coach or a nurse.', ja: '{name}さんがまとめ役（ピア・チャンピオン）です。経験があり、手助けしたいと考えている人です。時間を管理し、新しいメンバーを迎え、連絡窓口になります。コーチや看護師ではありません。', sv: '{name} är er gruppvärd: någon som har gjort det här förut och vill hjälpa till. Gruppvärden håller tiden, tar emot nya medlemmar och är er kontaktperson, men är varken tränare eller sjuksköterska.' },
-  championYou: { en: 'You are the peer champion for this group, because you said you would like to help others. In the full service, you would get a short training first.', ja: 'あなたがこのグループのまとめ役です（「人を手伝ったり、まとめ役をしたい」と答えたため）。本番のサービスでは、事前に短い研修があります。', sv: 'Du är gruppvärd för den här gruppen, eftersom du sa att du vill hjälpa andra. I den riktiga tjänsten får du en kort utbildning först.' },
+  championYou: { en: 'You are the peer champion for this group, because you said you would like to help others. In the full service, you would get a short training first.', ja: 'あなたがこのグループのまとめ役です（「他の人を手伝ったり、まとめ役をしたりしたい」と答えたため）。本番のサービスでは、事前に短い研修があります。', sv: 'Du är gruppvärd för den här gruppen, eftersom du sa att du vill hjälpa andra. I den riktiga tjänsten får du en kort utbildning först.' },
   agreements: [
     { en: 'Everyone goes at their own pace.', ja: 'それぞれ自分のペースで。', sv: 'Alla går i sin egen takt.' },
     { en: 'Meet in public places only.', ja: '集まるのは公共の場所だけ。', sv: 'Ni träffas bara på allmänna platser.' },
@@ -1079,7 +1079,7 @@ const SAMPLE_NAMES = ['Haruko', 'Lars', 'Kenji', 'Birgitta', 'Yumi', 'Gunnar', '
       <p class="tagline">${esc(tx('tagline'))}</p>
       <p class="lead">${esc(tx('lead'))}</p>
       <ol class="how"><li>${esc(tx('how1'))}</li><li>${esc(tx('how2'))}</li><li>${esc(tx('how3'))}</li></ol>
-      <button type="button" class="btn primary big" data-act="start">${esc(tx('start'))} <span class="sub">· ${esc(tx('minutes'))}</span></button>
+      <button type="button" class="btn primary big" data-act="start">${esc(tx('start'))} <span class="sub">${lang() === 'ja' ? '（' + esc(tx('minutes')) + '）' : '· ' + esc(tx('minutes'))}</span></button>
       <div class="fine"><p>${esc(tx('demoNote'))}</p></div>
       ${future('welcome')}
     </section></main>`;
